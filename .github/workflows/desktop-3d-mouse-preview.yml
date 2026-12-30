@@ -1,0 +1,112 @@
+name: 3D mouse previews
+on:
+  push:
+    branches: [preview/desktop-3d-mouse]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-3d-mouse-preview
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.repository == 'llealloo/craft-libs' && github.ref == 'refs/heads/preview/desktop-3d-mouse'
+    name: ${{ matrix.app }} • ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        app: [materialcraft, vectorcraft, photocraft, texturecraft, cadcraft]
+        os: [linux-x86_64, windows-x86_64, macos-aarch64]
+        include:
+          - os: linux-x86_64
+            runner: ubuntu-24.04
+          - os: windows-x86_64
+            runner: windows-2025
+          - os: macos-aarch64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      CARGO_TERM_COLOR: never
+      GIT_TERMINAL_PROMPT: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+      APP: ${{ matrix.app }}
+      PLATFORM: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: preview
+          persist-credentials: false
+          sparse-checkout: previews
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev libasound2-dev libdbus-1-dev pkg-config
+      - name: Verify and assemble the pinned app and library
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -I preview/previews/prepare.py "$APP"
+          else
+            python3 -I preview/previews/prepare.py "$APP"
+          fi
+      - name: Check the shared input path and run the reader tests
+        working-directory: ${{ matrix.app }}
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/reader-tests
+          CARGO_PROFILE_TEST_DEBUG: '0'
+        shell: bash
+        run: |
+          cargo tree --locked -p "$APP" -i craft-ndof -e normal
+          cargo test --locked -p craft-ndof --lib
+      - name: Run the app's packaging tests on a case-sensitive filesystem
+        if: runner.os == 'Linux'
+        working-directory: ${{ matrix.app }}
+        run: python3 -B packaging/nightly-tests.py
+      - name: Build the app's unsigned Linux archive
+        if: runner.os == 'Linux'
+        working-directory: ${{ matrix.app }}
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/targets
+          DIST: ${{ runner.temp }}/packages
+        run: bash packaging/linux/nightly.sh --arch x86_64
+      - name: Build the app's unsigned Windows archive
+        if: runner.os == 'Windows'
+        working-directory: ${{ matrix.app }}
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/targets
+          DIST: ${{ runner.temp }}/packages
+        shell: pwsh
+        run: pwsh -NoProfile -File packaging/windows/package.ps1 -Arch x64 -Nightly -BuildOnly
+      - name: Build and verify the app's unsigned Apple silicon bundle
+        if: runner.os == 'macOS'
+        working-directory: ${{ matrix.app }}
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/targets
+          DIST: ${{ runner.temp }}/packages
+        shell: bash
+        run: |
+          bash packaging/macos/nightly.sh --arch aarch64
+          bash packaging/macos/nightly-verify.sh --expect unsigned --input "$DIST/"*-macos-aarch64-nightly.zip
+      - name: Check the archive and add a sample and review instructions
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -I preview/previews/collect.py "$APP" "$PLATFORM"
+          else
+            python3 -I preview/previews/collect.py "$APP" "$PLATFORM"
+          fi
+      - name: Upload this preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.app }}-3d-mouse-${{ matrix.os }}-unsigned
+          path: bundle/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

@@ -1,0 +1,3149 @@
+diff --git a/ATTRIBUTION.md b/ATTRIBUTION.md
+index daf3fcfb19ebfbe88341a295dfffae5909b2634f..92d2f9d7fed2767a2d2542cb9f4153af612795ae 100644
+--- a/ATTRIBUTION.md
++++ b/ATTRIBUTION.md
+@@ -186,3 +186,15 @@ elected for every dependency whose expression has an `OR`.
+ | [fiat-crypto](https://crates.io/crates/fiat-crypto) | `MIT OR Apache-2.0 OR BSD-1-Clause` | MIT |
+ | [r-efi](https://crates.io/crates/r-efi) | `MIT OR Apache-2.0 OR LGPL-2.1-or-later` | MIT |
+ | [self_cell](https://crates.io/crates/self_cell) | `Apache-2.0 OR GPL-2.0-only` | Apache-2.0 |
++
++## macOS 3D mouse support
++
++The macOS desktop app uses [libloading 0.8.9](https://github.com/nagisa/rust_libloading/tree/f4ec9e702de2d0778bccff8525dc44e4cacac2d1) to load the optional driver framework.
++Copyright © 2015, Simonas Kazlauskas. The ISC license and copyright notice are in [NOTICE](NOTICE).
++
++## Windows 3D mouse support
++
++The shared 3D mouse reader uses [hidapi 2.6.7](https://crates.io/crates/hidapi/2.6.7)
++with the `windows-native` feature (MIT). Copyright 2017 The hidapi-rs Developers.
++The optional driver connection uses [WinSafe 0.0.29](https://crates.io/crates/winsafe/0.0.29) (MIT).
++The license and copyright notices are in [NOTICE](NOTICE).
+diff --git a/Cargo.lock b/Cargo.lock
+index 5e32b1eaac3b560a6f9374d694b7a246afe80757..8e29c0b9d91c829ce5b48a4aa6f120511f329d06 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -769,6 +769,7 @@ dependencies = [
+  "chrono",
+  "clap",
+  "craft-automation",
++ "craft-ndof",
+  "craft-nightly",
+  "craft-quit",
+  "craft-update",
+@@ -980,6 +981,7 @@ dependencies = [
+  "craft-host",
+  "craft-image-codecs",
+  "craft-keymap",
++ "craft-raster3d",
+  "craft-theme",
+  "craft-ui",
+  "craft-update",
+@@ -1155,9 +1157,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1aa79e62e7697b8e29b513a68abacf485adcd1fe8284a4316c5ae868e6633327"
+ dependencies = [
+  "iana-time-zone",
+- "js-sys",
+  "num-traits",
+- "wasm-bindgen",
+  "windows-link 0.2.1",
+ ]
+
+@@ -1440,32 +1440,39 @@ dependencies = [
+ [[package]]
+ name = "craft-appkit"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "block2 0.6.2",
++ "libc",
++ "libloading",
+  "objc2 0.6.5",
+  "objc2-app-kit 0.3.2",
++ "objc2-core-foundation",
+  "objc2-core-graphics",
++ "objc2-core-text",
+  "objc2-foundation 0.3.2",
++ "raw-window-handle",
+ ]
+
+ [[package]]
+ name = "craft-atomic"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
++ "craft-owner-only",
++ "craft-win32",
+  "rustix 1.1.6",
++ "sha2 0.10.9",
+  "winapi-util",
+ ]
+
+ [[package]]
+ name = "craft-automation"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "base64 0.23.1",
++ "craft-atomic",
+  "craft-behavior",
+  "craft-control",
++ "craft-control-protocol",
+  "craft-host",
+  "craft-keymap",
+  "craft-platform",
+@@ -1486,7 +1493,6 @@ dependencies = [
+ [[package]]
+ name = "craft-behavior"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "accesskit",
+  "bitflags 2.13.2",
+@@ -1505,30 +1511,51 @@ dependencies = [
+ [[package]]
+ name = "craft-cfb"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+
+ [[package]]
+ name = "craft-cloud-ui"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "egui",
+ ]
+
++[[package]]
++name = "craft-cms"
++version = "0.1.0"
++dependencies = [
++ "md-5 0.10.6",
++ "rayon",
++]
++
+ [[package]]
+ name = "craft-codepage"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
++
++[[package]]
++name = "craft-color"
++version = "0.1.0"
++dependencies = [
++ "serde",
++]
++
++[[package]]
++name = "craft-color-transform"
++version = "0.1.0"
++dependencies = [
++ "craft-cms",
++ "craft-color",
++ "serde",
++]
+
+ [[package]]
+ name = "craft-control"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-ai-agents",
+  "craft-atomic",
+  "craft-control-protocol",
+  "craft-flags",
++ "craft-owner-only",
+  "craft-platform",
+  "dirs",
+  "log",
+@@ -1539,8 +1566,9 @@ dependencies = [
+ [[package]]
+ name = "craft-control-protocol"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
++ "craft-jsonrpc",
++ "craft-win32",
+  "getrandom 0.3.4",
+  "serde_json",
+  "subtle",
+@@ -1549,7 +1577,6 @@ dependencies = [
+ [[package]]
+ name = "craft-csv"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "memchr",
+  "thiserror 2.0.21",
+@@ -1558,7 +1585,6 @@ dependencies = [
+ [[package]]
+ name = "craft-dds"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "rayon",
+ ]
+@@ -1566,7 +1592,6 @@ dependencies = [
+ [[package]]
+ name = "craft-docpath"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "serde",
+ ]
+@@ -1574,17 +1599,16 @@ dependencies = [
+ [[package]]
+ name = "craft-dwg"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "acadrust",
+  "craft-dxf",
++ "craft-memory",
+  "log",
+ ]
+
+ [[package]]
+ name = "craft-dxf"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-codepage",
+  "encoding_rs",
+@@ -1596,33 +1620,67 @@ dependencies = [
+ [[package]]
+ name = "craft-flags"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-atomic",
+  "dirs",
++ "log",
+  "toml_edit",
+ ]
+
+ [[package]]
+ name = "craft-font-catalog"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
++ "craft-appkit",
++ "craft-atomic",
++ "craft-font-cmap",
++ "craft-font-instructions",
++ "craft-font-os-fontconfig",
+  "craft-font-os-windows",
++ "craft-owner-only",
++ "encoding_rs",
+  "fontique",
+  "harfrust 0.13.3",
++ "icu_normalizer",
++ "icu_properties",
+  "kurbo",
++ "notify",
++ "rustix 1.1.6",
++ "serde_json",
+  "skrifa 0.47.0",
+  "thiserror 2.0.21",
+  "unicode-bidi",
+  "unicode-segmentation",
+  "windows-registry",
++ "winx",
++]
++
++[[package]]
++name = "craft-font-cmap"
++version = "0.1.0"
++dependencies = [
++ "skrifa 0.47.0",
++ "thiserror 2.0.21",
++]
++
++[[package]]
++name = "craft-font-instructions"
++version = "0.1.0"
++dependencies = [
++ "craft-skrifa",
++ "skrifa 0.47.0",
++]
++
++[[package]]
++name = "craft-font-os-fontconfig"
++version = "0.1.0"
++dependencies = [
++ "yeslogic-fontconfig-sys",
+ ]
+
+ [[package]]
+ name = "craft-font-os-windows"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "windows 0.62.2",
+  "windows-registry",
+@@ -1632,12 +1690,13 @@ dependencies = [
+ [[package]]
+ name = "craft-fonts-build"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
++dependencies = [
++ "flate2",
++]
+
+ [[package]]
+ name = "craft-geom"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "kurbo",
+  "serde",
+@@ -1646,7 +1705,6 @@ dependencies = [
+ [[package]]
+ name = "craft-host"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "bitflags 2.13.2",
+  "craft-i18n",
+@@ -1656,15 +1714,21 @@ dependencies = [
+  "web-time",
+ ]
+
++[[package]]
++name = "craft-http-log"
++version = "0.1.0"
++dependencies = [
++ "log",
++]
++
+ [[package]]
+ name = "craft-i18n"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "brotli 9.1.3",
+  "brotli-decompressor 6.3.2",
+- "chrono",
+  "fixed_decimal",
++ "iana-time-zone",
+  "icu_calendar",
+  "icu_collator",
+  "icu_datetime",
+@@ -1678,9 +1742,12 @@ dependencies = [
+  "icu_provider_adapters",
+  "icu_provider_blob",
+  "icu_time",
++ "jiff",
++ "js-sys",
+  "log",
+  "objc2-foundation 0.3.2",
+  "sys-locale",
++ "time",
+  "unicode-bidi",
+  "windows-registry",
+  "writeable",
+@@ -1689,12 +1756,14 @@ dependencies = [
+ [[package]]
+ name = "craft-image-codecs"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "bytemuck",
++ "craft-color",
++ "craft-color-transform",
+  "craft-dds",
+  "craft-jpeg",
+  "craft-metadata",
++ "craft-png",
+  "craft-tiff",
+  "crc32fast",
+  "exr",
+@@ -1704,9 +1773,11 @@ dependencies = [
+  "image",
+  "image-webp",
+  "jpeg-encoder",
++ "miniz_oxide 0.8.9",
+  "png 0.18.1",
+  "rayon",
+  "serde_json",
++ "sha2 0.10.9",
+  "thiserror 2.0.21",
+  "tiff",
+  "zune-core",
+@@ -1717,7 +1788,6 @@ dependencies = [
+ [[package]]
+ name = "craft-jpeg"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "thiserror 2.0.21",
+ ]
+@@ -1725,7 +1795,6 @@ dependencies = [
+ [[package]]
+ name = "craft-jsonrpc"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "serde_json",
+ ]
+@@ -1733,7 +1802,6 @@ dependencies = [
+ [[package]]
+ name = "craft-keymap"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-host",
+  "craft-i18n",
+@@ -1748,20 +1816,34 @@ dependencies = [
+ [[package]]
+ name = "craft-mcp"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-jsonrpc",
+  "serde_json",
+ ]
+
++[[package]]
++name = "craft-media"
++version = "0.1.0"
++dependencies = [
++ "libc",
++]
++
++[[package]]
++name = "craft-memory"
++version = "0.1.0"
++dependencies = [
++ "sysinfo",
++ "winsafe",
++]
++
+ [[package]]
+ name = "craft-metadata"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "brotli-decompressor 6.3.2",
+- "chrono",
+  "craft-tiff",
++ "craft-xml",
++ "jiff",
+  "quick-xml 0.41.0",
+  "serde",
+ ]
+@@ -1769,8 +1851,12 @@ dependencies = [
+ [[package]]
+ name = "craft-metafile"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
++ "craft-jpeg",
++ "craft-png",
++ "craft-stream-codecs",
++ "craft-tiff",
++ "craft-video",
+  "encoding_rs",
+  "image",
+  "kurbo",
+@@ -1780,26 +1866,44 @@ dependencies = [
+ [[package]]
+ name = "craft-mime"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+- "chrono",
+  "craft-codepage",
+  "encoding_rs",
++ "jiff",
++]
++
++[[package]]
++name = "craft-ndof"
++version = "0.1.0"
++dependencies = [
++ "craft-appkit",
++ "egui",
++ "hidapi",
++ "log",
++ "rustix 1.1.6",
++ "winsafe",
+ ]
+
+ [[package]]
+ name = "craft-nightly"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "uds_windows",
+  "winsafe",
+ ]
+
++[[package]]
++name = "craft-owner-only"
++version = "0.1.0"
++dependencies = [
++ "craft-win32",
++ "exacl",
++ "rustix 1.1.6",
++]
++
+ [[package]]
+ name = "craft-pathops"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-geom",
+  "kurbo",
+@@ -1810,17 +1914,16 @@ dependencies = [
+ [[package]]
+ name = "craft-pdf"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "aes",
+- "chrono",
+  "craft-stream-codecs",
+  "flate2",
+  "hayro-interpret",
+  "hayro-syntax",
++ "jiff",
+  "js-sys",
+  "krilla",
+- "md-5",
++ "md-5 0.11.0",
+  "serde",
+  "sha2 0.11.3",
+  "stringprep",
+@@ -1832,25 +1935,32 @@ dependencies = [
+ [[package]]
+ name = "craft-platform"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "async-channel",
+  "async-io",
+  "async-process",
++ "blocking",
+  "craft-appkit",
+  "craft-atomic",
+  "craft-docpath",
+  "craft-host",
++ "craft-http-log",
+  "craft-i18n",
++ "craft-owner-only",
+  "craft-theme",
++ "craft-win32",
++ "fmv-macos-events",
+  "futures-lite",
+  "js-sys",
+  "log",
+  "notify",
++ "objc2 0.6.5",
+  "objc2-app-kit 0.3.2",
+  "objc2-core-foundation",
+  "objc2-core-graphics",
++ "objc2-foundation 0.3.2",
+  "rfd 0.17.2",
++ "rustix 1.1.6",
+  "serde",
+  "serde_json",
+  "sha2 0.10.9",
+@@ -1858,7 +1968,7 @@ dependencies = [
+  "wasm-bindgen",
+  "wasm-bindgen-futures",
+  "web-sys",
+- "web-time",
++ "winapi-util",
+  "windows 0.62.2",
+  "x11rb",
+  "xcap",
+@@ -1868,20 +1978,27 @@ dependencies = [
+ [[package]]
+ name = "craft-plist"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "thiserror 2.0.21",
+ ]
+
++[[package]]
++name = "craft-png"
++version = "0.1.0"
++dependencies = [
++ "png 0.18.1",
++ "thiserror 2.0.21",
++]
++
+ [[package]]
+ name = "craft-print"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-host",
+  "craft-jpeg",
+  "craft-pdf",
+  "craft-plist",
++ "craft-win32",
+  "craft-winprint-gdi",
+  "js-sys",
+  "log",
+@@ -1900,7 +2017,6 @@ dependencies = [
+ [[package]]
+ name = "craft-quit"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "dispatch2",
+  "egui",
+@@ -1910,19 +2026,28 @@ dependencies = [
+  "web-sys",
+ ]
+
++[[package]]
++name = "craft-raster3d"
++version = "0.1.0"
++dependencies = [
++ "rayon",
++ "thiserror 2.0.21",
++]
++
+ [[package]]
+ name = "craft-settings"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-atomic",
+  "craft-host",
+  "dirs",
+  "log",
++ "rustix 1.1.6",
+  "serde",
+  "serde_json",
+  "toml",
+  "toml_edit",
++ "wasm-bindgen",
+  "web-sys",
+  "web-time",
+ ]
+@@ -1930,12 +2055,18 @@ dependencies = [
+ [[package]]
+ name = "craft-shx"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
++
++[[package]]
++name = "craft-skrifa"
++version = "0.47.0"
++dependencies = [
++ "bytemuck",
++ "read-fonts 0.44.0",
++]
+
+ [[package]]
+ name = "craft-stream-codecs"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "fax",
+  "hayro-ccitt",
+@@ -1946,25 +2077,33 @@ dependencies = [
+ [[package]]
+ name = "craft-svg"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-geom",
+  "craft-pathops",
++ "craft-png",
+  "craft-xml",
+  "flate2",
+  "kurbo",
+  "quick-xml 0.41.0",
+  "resvg",
+  "roxmltree",
++ "simplecss",
+  "thiserror 2.0.21",
+  "usvg",
+ ]
+
++[[package]]
++name = "craft-texture"
++version = "0.1.0"
++dependencies = [
++ "thiserror 2.0.21",
++]
++
+ [[package]]
+ name = "craft-theme"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
++ "base64 0.23.1",
+  "bitflags 2.13.2",
+  "craft-tracked",
+  "craft-ui-macros",
+@@ -1975,10 +2114,25 @@ dependencies = [
+  "smallvec",
+ ]
+
++[[package]]
++name = "craft-theme-store"
++version = "0.1.0"
++dependencies = [
++ "craft-atomic",
++ "craft-settings",
++ "craft-theme",
++ "craft-tracked",
++ "craft-ui-macros",
++ "dirs",
++ "serde",
++ "serde_json",
++ "wasm-bindgen",
++ "web-sys",
++]
++
+ [[package]]
+ name = "craft-tiff"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "serde",
+  "thiserror 2.0.21",
+@@ -1988,12 +2142,10 @@ dependencies = [
+ [[package]]
+ name = "craft-tracked"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+
+ [[package]]
+ name = "craft-ui"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-cloud-ui",
+  "craft-ui-canvas",
+@@ -2007,12 +2159,12 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-canvas"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-behavior",
+  "craft-font-catalog",
+  "craft-i18n",
+  "craft-keymap",
++ "craft-texture",
+  "craft-theme",
+  "craft-ui-macros",
+  "craft-ui-panels",
+@@ -2024,7 +2176,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-contract"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "accesskit",
+  "craft-behavior",
+@@ -2050,19 +2201,22 @@ dependencies = [
+  "scoped-tls",
+  "serde",
+  "serde_json",
++ "sha2 0.10.9",
+  "siphasher",
+  "skrifa 0.44.0",
+  "smallvec",
+  "toml",
+  "typeid",
++ "unicode-bidi",
++ "wasm-bindgen",
+  "wasm-bindgen-futures",
++ "web-sys",
+  "web-time",
+ ]
+
+ [[package]]
+ name = "craft-ui-macros"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "proc-macro-crate",
+  "proc-macro2",
+@@ -2073,7 +2227,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-panels"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2091,7 +2244,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-patterns"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2100,6 +2252,7 @@ dependencies = [
+  "craft-pdf",
+  "craft-platform",
+  "craft-theme",
++ "craft-theme-store",
+  "craft-ui-macros",
+  "craft-ui-panels",
+  "egui",
+@@ -2113,7 +2266,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-shell"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2121,6 +2273,7 @@ dependencies = [
+  "craft-platform",
+  "craft-svg",
+  "craft-theme",
++ "craft-theme-store",
+  "craft-ui-macros",
+  "craft-ui-panels",
+  "craft-window",
+@@ -2133,7 +2286,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-widgets"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2153,18 +2305,17 @@ dependencies = [
+ [[package]]
+ name = "craft-update"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "base64 0.22.1",
+- "chrono",
+  "craft-host",
++ "craft-http-log",
+  "craft-theme",
+  "craft-ui",
+  "dunce",
+  "ed25519-dalek",
+  "egui",
+  "flate2",
+- "image",
++ "jiff",
+  "log",
+  "plist",
+  "rustix 1.1.6",
+@@ -2179,13 +2330,21 @@ dependencies = [
+  "verifysign",
+  "winreg",
+  "winsafe",
++ "winx",
+  "zip",
+ ]
+
++[[package]]
++name = "craft-video"
++version = "0.1.0"
++dependencies = [
++ "craft-media",
++ "thiserror 2.0.21",
++]
++
+ [[package]]
+ name = "craft-web-api"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "js-sys",
+  "serde_json",
+@@ -2196,10 +2355,10 @@ dependencies = [
+ [[package]]
+ name = "craft-web-host"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-host",
+  "craft-platform",
++ "getrandom 0.4.3",
+  "wasm-bindgen",
+  "wasm-bindgen-futures",
+  "web-sys",
+@@ -2208,7 +2367,6 @@ dependencies = [
+ [[package]]
+ name = "craft-win32"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "windows-sys 0.61.2",
+  "winsafe",
+@@ -2217,7 +2375,6 @@ dependencies = [
+ [[package]]
+ name = "craft-window"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "craft-appkit",
+  "craft-atomic",
+@@ -2226,9 +2383,11 @@ dependencies = [
+  "craft-settings",
+  "craft-win32",
+  "egui",
++ "log",
+  "muda 0.21.2",
+  "objc2 0.6.5",
+  "objc2-app-kit 0.3.2",
++ "objc2-core-graphics",
+  "objc2-foundation 0.3.2",
+  "raw-window-handle",
+  "serde",
+@@ -2241,7 +2400,7 @@ dependencies = [
+ [[package]]
+ name = "craft-winprint-gdi"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/winprint.rs?rev=64e7afd4d1483512385012c340ecaaaf0f3beb7f#64e7afd4d1483512385012c340ecaaaf0f3beb7f"
++source = "git+https://github.com/storytold/winprint.rs?rev=e157fbd3e89989cc3deb4db63dd3f527c76673bb#e157fbd3e89989cc3deb4db63dd3f527c76673bb"
+ dependencies = [
+  "windows-sys 0.61.2",
+ ]
+@@ -2249,7 +2408,6 @@ dependencies = [
+ [[package]]
+ name = "craft-xml"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "quick-xml 0.41.0",
+  "serde",
+@@ -2569,7 +2727,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+ [[package]]
+ name = "ecolor"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "bytemuck",
+  "emath",
+@@ -2604,7 +2762,7 @@ dependencies = [
+ [[package]]
+ name = "eframe"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -2641,7 +2799,7 @@ dependencies = [
+ [[package]]
+ name = "egui"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "accesskit",
+  "ahash",
+@@ -2662,7 +2820,7 @@ dependencies = [
+ [[package]]
+ name = "egui-wgpu"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -2681,7 +2839,7 @@ dependencies = [
+ [[package]]
+ name = "egui-winit"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "accesskit_winit",
+  "arboard",
+@@ -2708,7 +2866,7 @@ dependencies = [
+ [[package]]
+ name = "egui_extras"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "ahash",
+  "egui",
+@@ -2721,7 +2879,7 @@ dependencies = [
+ [[package]]
+ name = "egui_glow"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "bytemuck",
+  "egui",
+@@ -2734,7 +2892,7 @@ dependencies = [
+ [[package]]
+ name = "egui_kittest"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "dify",
+  "eframe",
+@@ -2760,7 +2918,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+ [[package]]
+ name = "emath"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "bytemuck",
+  "serde",
+@@ -2853,7 +3011,7 @@ dependencies = [
+ [[package]]
+ name = "epaint"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -2873,6 +3031,7 @@ dependencies = [
+  "unicode-bidi",
+  "unicode-general-category",
+  "unicode-properties",
++ "unicode-script",
+  "unicode-segmentation",
+  "vello_cpu",
+ ]
+@@ -2880,7 +3039,7 @@ dependencies = [
+ [[package]]
+ name = "epaint_default_fonts"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "brotli 9.1.3",
+  "brotli-decompressor 6.3.2",
+@@ -2937,6 +3096,18 @@ dependencies = [
+  "pin-project-lite",
+ ]
+
++[[package]]
++name = "exacl"
++version = "0.13.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "8de9e551ced9d700a31dacb8b168129640240fcd7a279a3fa4d59608b84ebcae"
++dependencies = [
++ "bitflags 2.13.2",
++ "log",
++ "scopeguard",
++ "uuid",
++]
++
+ [[package]]
+ name = "exr"
+ version = "1.74.3"
+@@ -3562,7 +3733,6 @@ checksum = "9f4d0e94ddd48749f06bbe4e5389fb9799a0c45bcaf00495042076ef05e3241a"
+ [[package]]
+ name = "hayro-cmap"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "brotli 8.0.4",
+  "hayro-postscript",
+@@ -3571,7 +3741,6 @@ dependencies = [
+ [[package]]
+ name = "hayro-interpret"
+ version = "0.7.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "bitflags 2.13.2",
+  "hayro-cmap",
+@@ -3589,7 +3758,6 @@ dependencies = [
+ [[package]]
+ name = "hayro-jbig2"
+ version = "0.3.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "fearless_simd",
+  "hayro-ccitt",
+@@ -3607,12 +3775,10 @@ dependencies = [
+ [[package]]
+ name = "hayro-postscript"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+
+ [[package]]
+ name = "hayro-syntax"
+ version = "0.7.2"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "flate2",
+  "hayro-ccitt",
+@@ -4170,6 +4336,41 @@ version = "1.0.18"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
+
++[[package]]
++name = "jiff"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
++dependencies = [
++ "jiff-core",
++ "jiff-static",
++ "log",
++ "portable-atomic",
++ "portable-atomic-util",
++ "serde_core",
++]
++
++[[package]]
++name = "jiff-core"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c"
++dependencies = [
++ "log",
++]
++
++[[package]]
++name = "jiff-static"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
++dependencies = [
++ "jiff-core",
++ "proc-macro2",
++ "quote",
++ "syn 3.0.10",
++]
++
+ [[package]]
+ name = "jni"
+ version = "0.22.4"
+@@ -4315,7 +4516,6 @@ dependencies = [
+ [[package]]
+ name = "krilla"
+ version = "0.8.2"
+-source = "git+https://github.com/storytold/craft-libs?rev=85856141f16244b6487273426b6b72973bc1225c#85856141f16244b6487273426b6b72973bc1225c"
+ dependencies = [
+  "base64 0.22.1",
+  "bumpalo",
+@@ -4454,8 +4654,6 @@ checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
+ [[package]]
+ name = "linesweeper"
+ version = "0.5.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a25df1b0c5432893f41bba817150e323703ee5f6d974f3a6808ac7fd7f046d18"
+ dependencies = [
+  "arrayvec",
+  "kurbo",
+@@ -4544,6 +4742,16 @@ dependencies = [
+  "num-traits",
+ ]
+
++[[package]]
++name = "md-5"
++version = "0.10.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
++dependencies = [
++ "cfg-if",
++ "digest 0.10.7",
++]
++
+ [[package]]
+ name = "md-5"
+ version = "0.11.0"
+@@ -4902,6 +5110,15 @@ dependencies = [
+  "syn 2.0.119",
+ ]
+
++[[package]]
++name = "num_threads"
++version = "0.1.8"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "cabcc654086861f9e1bc5115258de62ef92c79b20f4615a1b0cc57c4e82027d4"
++dependencies = [
++ "libc",
++]
++
+ [[package]]
+ name = "objc-sys"
+ version = "0.3.5"
+@@ -7111,7 +7328,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134"
+ dependencies = [
+  "deranged",
++ "libc",
+  "num-conv",
++ "num_threads",
+  "powerfmt",
+  "serde_core",
+  "time-core",
+@@ -7354,6 +7573,12 @@ version = "0.1.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7df058c713841ad818f1dc5d3fd88063241cc61f49f5fbea4b951e8cf5a8d71d"
+
++[[package]]
++name = "unicode-script"
++version = "0.5.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "aa04c955db05429d464c74d495c1ee677e1866e783a4c3747f9c0cef7756cabf"
++
+ [[package]]
+ name = "unicode-segmentation"
+ version = "1.13.3"
+@@ -8407,7 +8632,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+ [[package]]
+ name = "winit"
+ version = "0.30.13"
+-source = "git+https://github.com/storytold/winit.git?rev=e5ef8d206d4534296b198ea1299011910e785874#e5ef8d206d4534296b198ea1299011910e785874"
++source = "git+https://github.com/storytold/winit.git?rev=b760984a9ed185e0ad3458b5f958f03a05a4cc61#b760984a9ed185e0ad3458b5f958f03a05a4cc61"
+ dependencies = [
+  "ahash",
+  "android-activity",
+@@ -8465,7 +8690,7 @@ dependencies = [
+ [[package]]
+ name = "winprint"
+ version = "0.2.1"
+-source = "git+https://github.com/storytold/winprint.rs?rev=ec99944368d268c88e65fa9372312e7d89b3db2a#ec99944368d268c88e65fa9372312e7d89b3db2a"
++source = "git+https://github.com/storytold/winprint.rs?rev=e157fbd3e89989cc3deb4db63dd3f527c76673bb#e157fbd3e89989cc3deb4db63dd3f527c76673bb"
+ dependencies = [
+  "fmt-derive",
+  "scopeguard",
+@@ -8504,6 +8729,16 @@ version = "0.0.29"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9ef0ffc427f045c0cc9ebffd6f4f91153dcd2a1547b5c3c29ee3f541e16e95c6"
+
++[[package]]
++name = "winx"
++version = "0.36.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "18e241e21bf0690cf99541caedf959c02c24f36f0bafec8f142ed4e6505ba774"
++dependencies = [
++ "bitflags 2.13.2",
++ "windows-sys 0.61.2",
++]
++
+ [[package]]
+ name = "wit-bindgen"
+ version = "0.57.1"
+diff --git a/Cargo.toml b/Cargo.toml
+index 9edf1e647140d938a7999fd09dc5cabdbb33fd79..237949e95ed72c83fc5182f598d80c93134d8e84 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -13,15 +13,17 @@ rust-version = "1.95"
+ repository = "https://github.com/storytold/cadcraft"
+
+ [workspace.dependencies]
++craft-ndof = { path = "../craft-libs/crates/ndof" }
++craft-raster3d = { path = "../craft-libs/crates/raster3d" }
+ # internal
+ cadcraft-geom = { path = "crates/geom" }
+ # DXF tags: the shared reader and writer (moved from crates/dxf; craft-libs#791).
+-craft-dxf = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-dwg = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-shx = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-image-codecs = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-mime = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-dxf = { path = "../craft-libs/crates/dxf" }
++craft-dwg = { path = "../craft-libs/crates/dwg" }
++craft-shx = { path = "../craft-libs/crates/shx" }
++craft-image-codecs = { path = "../craft-libs/crates/image-codecs" }
++craft-mime = { path = "../craft-libs/crates/mime" }
++craft-nightly = { path = "../craft-libs/crates/nightly" }
+ cadcraft-color = { path = "crates/color" }
+ cadcraft-doc = { path = "crates/doc" }
+ cadcraft-constraints = { path = "crates/constraints" }
+@@ -31,32 +33,32 @@ cadcraft-io = { path = "crates/io" }
+ cadcraft-engine = { path = "crates/engine" }
+ cadcraft-ui-egui = { path = "crates/ui-egui" }
+ cadcraft-mcp = { path = "crates/mcp" }
+-craft-mcp = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-jsonrpc = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-mcp = { path = "../craft-libs/crates/mcp" }
++craft-jsonrpc = { path = "../craft-libs/crates/jsonrpc" }
+ # Agents in the open window: the agent settings, the ArtCraft Launcher's switch, the connection file and
+ # the CLI's live client (`agents`), shared by every Craft app.
+-craft-control = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-control = { path = "../craft-libs/crates/control" }
+ # The agent link host (the window's control server for agents) and the Agents page of Options.
+-craft-automation = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-automation = { path = "../craft-libs/crates/automation" }
+ # SVG/SVGZ import and export geometry (craft-libs#778).
+-craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-svg = { path = "../craft-libs/crates/svg" }
+ # Which paths stored in a drawing (xrefs, data links) may be opened.
+-craft-docpath = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-docpath = { version = "0.1.0", path = "../craft-libs/crates/docpath" }
+ # PDF writing (krilla) for plots, and reading them back in tests. The root patches below pin
+ # craft-pdf's patched backends to the same revision (Cargo ignores dependency-local patches).
+-craft-pdf = { version = "=0.1.0", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", default-features = false }
++craft-pdf = { version = "=0.1.0", path = "../craft-libs/crates/pdf", default-features = false }
+ # System printers as plot devices: printer list and job submission (craft-libs#4859).
+-craft-print = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-print = { path = "../craft-libs/crates/print" }
+ # TrueType embedding-permission classification for plotted fonts (craft-libs#778).
+-craft-font-catalog = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", default-features = false }
++craft-font-catalog = { path = "../craft-libs/crates/font-catalog", default-features = false }
+ # craft-fonts build helpers (`Embed::serve`, `ServedFace`) for on-demand web fonts.
+-craft-fonts-build = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-fonts-build = { path = "../craft-libs/crates/fonts-build" }
+ # Delimited text (CSV/TSV) parsing (shared Craft library).
+-craft-csv = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-csv = { path = "../craft-libs/crates/csv" }
+ # Compound files (OLE structured storage): the container of an OLE2FRAME's picture.
+-craft-cfb = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-cfb = { path = "../craft-libs/crates/cfb" }
+ # Windows metafiles (EMF, WMF) read into a neutral vector model: an OLE picture of cells or text pasted from an office program.
+-craft-metafile = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++craft-metafile = { path = "../craft-libs/crates/metafile" }
+ clap = { version = "4", features = ["derive", "env"] }
+ clap_complete = "4.6.11"
+ clap_mangen = { version = "0.3.3", features = ["env"] }
+@@ -90,12 +92,12 @@ encoding_rs = "0.8.35"
+ quick-xml = "0.42"
+
+ # ui
+-craft-ui = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-behavior = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-host = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-keymap = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-theme = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-craft-window = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", features = ["ui"] }
++craft-ui = { version = "0.1.0", path = "../craft-libs/crates/ui" }
++craft-behavior = { path = "../craft-libs/crates/behavior" }
++craft-host = { version = "0.1.0", path = "../craft-libs/crates/host" }
++craft-keymap = { version = "0.1.0", path = "../craft-libs/crates/keymap" }
++craft-theme = { version = "0.1.0", path = "../craft-libs/crates/theme" }
++craft-window = { version = "0.1.0", path = "../craft-libs/crates/window", features = ["ui"] }
+ egui = { version = "0.37", default-features = false, features = ["default_fonts", "monochrome_emoji_fonts"] }
+ # Resizable table columns (About ▸ Contributors / Models); no image loaders.
+ egui_extras = { version = "0.37", default-features = false }
+@@ -106,7 +108,7 @@ egui-wgpu = "0.37"
+ # Monotonic time on native and web (performance.now on wasm).
+ web-time = "1.1"
+ # craft-update: app-specific pretend versions apply to startup and manual checks.
+-craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "85856141f16244b6487273426b6b72973bc1225c", features = ["ui"] }
++craft-update = { version = "=0.1.0", path = "../craft-libs/crates/update", features = ["ui"] }
+ rfd = "0.18"
+ arboard = { version = "3.6", default-features = false }
+
+@@ -138,27 +140,28 @@ debug = 0
+ # PDF backends for craft-pdf: pinned to the same reviewed craft-libs revision as craft-pdf itself
+ # (Cargo ignores dependency-local patches).
+ [patch.crates-io]
+-krilla = { version = "=0.8.2", git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
+-hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c" }
++linesweeper = { path = "../craft-libs/vendor/linesweeper" }
++krilla = { version = "=0.8.2", path = "../craft-libs/vendor/krilla" }
++hayro-syntax = { path = "../craft-libs/vendor/hayro-syntax" }
++hayro-jbig2 = { path = "../craft-libs/vendor/hayro-jbig2" }
++hayro-interpret = { path = "../craft-libs/vendor/hayro-interpret" }
++hayro-cmap = { path = "../craft-libs/vendor/hayro-cmap" }
++hayro-postscript = { path = "../craft-libs/vendor/hayro-postscript" }
+
+ # wgpu-hal that picks a Metal language version the system compiler accepts, not the OS's alone
+ # (#1631; upstream gfx-rs/wgpu#10687). See vendor/wgpu-hal/CADCRAFT.md for when to remove it.
+ wgpu-hal = { path = "vendor/wgpu-hal" }
+
+ # Keep the complete egui family and native event bridge on reviewed fork commits.
+-ecolor = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-emath = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-epaint = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-eframe = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-winit = { git = "https://github.com/storytold/winit.git", rev = "e5ef8d206d4534296b198ea1299011910e785874" }
++ecolor = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++emath = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++epaint = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui-winit = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui_glow = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui_extras = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++eframe = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++winit = { git = "https://github.com/storytold/winit.git", rev = "b760984a9ed185e0ad3458b5f958f03a05a4cc61" }
+diff --git a/NOTICE b/NOTICE
+index 37cf681b38f3f77b52957b2c3203d9e523be4f7d..1990970bf963725694f35302ffbf291f80f2f83d 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -9,6 +9,22 @@ docs/brand/LICENSE-brand.txt.
+
+ Third-party material
+
++The macOS desktop app uses libloading 0.8.9 (https://crates.io/crates/libloading/0.8.9)
++under the ISC license.
++
++Copyright © 2015, Simonas Kazlauskas
++
++Permission to use, copy, modify, and/or distribute this software for any purpose with or without
++fee is hereby granted, provided that the above copyright notice and this permission notice appear
++in all copies.
++
++THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS
++SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
++AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
++WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
++NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
++THIS SOFTWARE.
++
+ Software dependencies are listed in Cargo.lock. One is under a weak-copyleft licence: the acadrust
+ crate (DWG reading and writing) 0.6.9 is licensed under the Mozilla Public License 2.0
+ and is used as a separate library via craft-dwg. Its source is available at
+@@ -785,3 +801,45 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++
++The Windows 3D mouse reader uses hidapi 2.6.7 (https://crates.io/crates/hidapi/2.6.7)
++with the windows-native feature under the MIT license.
++
++Copyright 2017 The hidapi-rs Developers
++
++Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
++associated documentation files (the "Software"), to deal in the Software without restriction,
++including without limitation the rights to use, copy, modify, merge, publish, distribute,
++sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all copies or substantial
++portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
++NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
++NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
++OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
++CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++
++The Windows 3D mouse reader uses WinSafe 0.0.29 (https://crates.io/crates/winsafe/0.0.29) under MIT.
++
++Copyright (c) 2019-present, Rodrigo Cesar de Freitas Dias
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/apps/cadcraft-web/Cargo.toml b/apps/cadcraft-web/Cargo.toml
+index 5d0ba1f44143010aec3713f4eb684fd466d6946c..5b5b53add95e53572fb096e0119602ca6ae3d0b3 100644
+--- a/apps/cadcraft-web/Cargo.toml
++++ b/apps/cadcraft-web/Cargo.toml
+@@ -21,8 +21,8 @@ cadcraft-io = { workspace = true }
+ cadcraft-fonts = { workspace = true }
+ # The host messages (storytold/craft-libs): one contract and one bridge for the web builds.
+ # The page command API (storytold/craft-libs#413): window.cadcraft over the control channel.
+-craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", version = "0.1.0" }
+-craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", version = "0.1.0" }
++craft-web-api = { path = "../../../craft-libs/crates/web-api", version = "0.1.0" }
++craft-web-host = { path = "../../../craft-libs/crates/web-host", version = "0.1.0" }
+ egui = { workspace = true }
+ log = { workspace = true }
+ serde_json = { workspace = true }
+diff --git a/apps/cadcraft/Cargo.toml b/apps/cadcraft/Cargo.toml
+index d88e044491e791bf5f707155a0d30e0cae45f65c..0ebb549f99bd9916374e81917beb7525803f7f28 100644
+--- a/apps/cadcraft/Cargo.toml
++++ b/apps/cadcraft/Cargo.toml
+@@ -59,9 +59,10 @@ rfd = { workspace = true }
+ sys-locale = "0.3"
+
+ [target.'cfg(target_os = "macos")'.dependencies]
++craft-ndof.workspace = true
+ muda = { version = "0.22", default-features = false }
+ # Quit CADCraft as a close request of the main window, so the unsaved-changes question runs (#2157).
+-craft-quit = { git = "https://github.com/storytold/craft-libs", rev = "85856141f16244b6487273426b6b72973bc1225c", features = ["ui"] }
++craft-quit = { path = "../../../craft-libs/crates/quit", features = ["ui"] }
+ # View ▸ Accessibility ▸ Animation Effects ▸ Use System Setting: the system's Reduce motion
+ # (system_animations.rs). Already in Cargo.lock through muda.
+ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace", "NSAccessibility"] }
+@@ -76,6 +77,7 @@ fmv-macos-events = "=0.1.0"
+
+ # Rust HID backends: no proprietary SDK or C HID library.
+ [target.'cfg(target_os = "windows")'.dependencies]
++craft-ndof.workspace = true
+ hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
+ # View ▸ Accessibility ▸ Animation Effects ▸ Use System Setting: Windows' Animation effects
+ # setting (system_animations.rs). Already in Cargo.lock through wgpu's DirectX 12 backend.
+@@ -88,4 +90,5 @@ uds_windows = "1.2.1"
+ winsafe = { version = "0.0.29", features = ["user", "shell"] }
+
+ [target.'cfg(target_os = "linux")'.dependencies]
++craft-ndof.workspace = true
+ hidapi = { version = "2.6.7", default-features = false, features = ["linux-native-basic-udev"] }
+diff --git a/apps/cadcraft/src/main.rs b/apps/cadcraft/src/main.rs
+index 9cd41b5e4c33b2ac591b1c1198c5442fd0fbb6f5..61936352c549ac6ad12e115420f7f024c6e8c180 100644
+--- a/apps/cadcraft/src/main.rs
++++ b/apps/cadcraft/src/main.rs
+@@ -156,6 +156,8 @@ impl eframe::App for App {
+     /// A normal exit: the workspace is saved, and this run's autosave files are not needed (a
+     /// crash leaves them for recovery).
+     fn on_exit(&mut self) {
++        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++        self.spacemouse.shutdown();
+         self.persist_workspace(None);
+         self.cad.cancel_screenshots();
+         self.cad.shutdown_autosave();
+diff --git a/apps/cadcraft/src/spacemouse.rs b/apps/cadcraft/src/spacemouse.rs
+index 810754e7584329af97a2672a9dff427242317ca3..0a458e9ec55cebbfff49ec6653d9b07083bbbc73 100644
+--- a/apps/cadcraft/src/spacemouse.rs
++++ b/apps/cadcraft/src/spacemouse.rs
+@@ -3,6 +3,8 @@
+
+ #[cfg(any(target_os = "windows", target_os = "linux"))]
+ mod motion;
++#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++mod native;
+
+ use cadcraft_ui_egui::{
+     CadApp,
+@@ -35,10 +37,12 @@ struct Shared {
+ }
+
+ pub struct SpaceMouse {
++    #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++    client: Option<craft_ndof::Client>,
+     shared: Arc<Mutex<Shared>>,
+     stop: Arc<AtomicBool>,
+     last_frame: Instant,
+-    #[cfg(any(target_os = "windows", target_os = "linux"))]
++    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+     moving: bool,
+ }
+
+@@ -46,24 +50,35 @@ impl SpaceMouse {
+     pub fn start(ctx: egui::Context) -> Self {
+         let shared = Arc::new(Mutex::new(Shared::default()));
+         let stop = Arc::new(AtomicBool::new(false));
++        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++        let client = native::open(&shared, &ctx);
++        #[cfg(any(target_os = "linux", target_os = "windows"))]
++        let use_hid = client.is_none();
+         #[cfg(any(target_os = "windows", target_os = "linux"))]
+-        {
++        if use_hid {
+             let (input, quit, context) = (Arc::clone(&shared), Arc::clone(&stop), ctx.clone());
+             if let Err(error) = std::thread::Builder::new().name("spacemouse-hid".into()).spawn(move || read(input, quit, context)) {
+                 set_status(&shared, &ctx, Status::Error, None, Some(error.to_string()));
+             }
+         }
+         #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+-        let _ = ctx;
++        let _ = &ctx;
+         Self {
++            #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++            client,
+             shared,
+             stop,
+             last_frame: Instant::now(),
+-            #[cfg(any(target_os = "windows", target_os = "linux"))]
++            #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+             moving: false,
+         }
+     }
+
++    #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++    pub fn shutdown(&mut self) {
++        drop(self.client.take());
++    }
++
+     pub fn poll(&mut self, app: &mut CadApp, ctx: &egui::Context) {
+         self.poll_at(app, ctx, Instant::now());
+     }
+@@ -77,6 +92,10 @@ impl SpaceMouse {
+             shared.recalibrate = true;
+         }
+         let changed = app.spacemouse.status != shared.status || app.spacemouse.device != shared.device || app.spacemouse.detail != shared.detail;
++        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++        {
++            app.spacemouse.spatial_input = self.client.is_some();
++        }
+         app.spacemouse.status = shared.status;
+         app.spacemouse.device.clone_from(&shared.device);
+         app.spacemouse.detail.clone_from(&shared.detail);
+@@ -111,6 +130,26 @@ impl SpaceMouse {
+         }
+         // A bound `ui.spacemouse.calibrate` raised the request after the check above.
+         self.forward_calibrate_request(app);
++        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++        if let Some(client) = &self.client {
++            // The Windows reader calibrates locally. On macOS and Linux the driver owns calibration.
++            if let Ok(mut state) = self.shared.lock()
++                && std::mem::take(&mut state.recalibrate)
++            {
++                #[cfg(target_os = "macos")]
++                let message = "Use 3Dconnexion Settings to calibrate the device.";
++                #[cfg(target_os = "linux")]
++                let message = "Use SpaceNav to calibrate the device.";
++                #[cfg(not(target_os = "windows"))]
++                app.set_status(cadcraft_ui_egui::i18n::tr(app.language(), message));
++                #[cfg(target_os = "windows")]
++                client.calibrate();
++            }
++            let can_move = allowed && !app.shows_modal() && app.ui.dialog.is_none() && app.closing.is_none() && pressed == 0;
++            native::poll(client, app, ctx, can_move, &mut self.moving);
++            #[cfg(any(target_os = "linux", target_os = "windows"))]
++            return;
++        }
+         #[cfg(any(target_os = "windows", target_os = "linux"))]
+         {
+             // A button bound above may just have raised a question.
+@@ -306,6 +345,7 @@ mod tests {
+         let motion = motion::Motion { pan: [1.0, 0.0], zoom: 0.0 };
+         let shared = Shared { status: Status::Connected, motion, pressed, last_report: Some(now), ..Shared::default() };
+         let mut mouse = SpaceMouse {
++            client: None,
+             shared: Arc::new(Mutex::new(shared)),
+             stop: Arc::default(),
+             last_frame: now.checked_sub(Duration::from_millis(50))?,
+diff --git a/apps/cadcraft/src/spacemouse/motion.rs b/apps/cadcraft/src/spacemouse/motion.rs
+index 3fd9858a2bdc44131c40f4e517e1e617889f65ef..d7edb2332059e23dc1a1af3ecdba04a740dac4c4 100644
+--- a/apps/cadcraft/src/spacemouse/motion.rs
++++ b/apps/cadcraft/src/spacemouse/motion.rs
+@@ -1,4 +1,4 @@
+-//! Bounded, dependency-free decoding and rest calibration of 3Dconnexion HID input reports.
++//! Rest calibration and filtering for 3D mouse input decoded by craft-ndof.
+
+ use std::time::{Duration, Instant};
+
+@@ -8,45 +8,7 @@ const REST_LIMIT: f64 = 60.0;
+ const REST_RANGE: f64 = 10.0;
+ const CALIBRATION_TIME: Duration = Duration::from_millis(400);
+
+-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+-pub enum Report {
+-    /// Mask 1 = translation, 2 = rotation, 3 = a combined six-axis report.
+-    Axes { values: [i16; 6], mask: u8 },
+-    /// The pressed buttons, bit 0 being button 1.
+-    Buttons(u32),
+-}
+-
+-/// Buttons a device can report: four payload bytes of the button report.
+-const BUTTON_BYTES: usize = 4;
+-
+-/// hidapi includes the report ID. A legacy motion report has six payload bytes; combined
+-/// report 1 has twelve. Windows may pad the short button report to the input-report size.
+-/// The button report is a little-endian bit field of one byte (SpaceNavigator) or more (the
+-/// SpaceMouse Pro has 15 buttons); the first four payload bytes are read, so at most 32 buttons.
+-pub fn decode(bytes: &[u8]) -> Option<Report> {
+-    let (&id, payload) = bytes.split_first()?;
+-    if id == 3 {
+-        if payload.is_empty() {
+-            return None;
+-        }
+-        let mut mask = 0_u32;
+-        for (shift, byte) in payload.iter().take(BUTTON_BYTES).enumerate() {
+-            mask |= u32::from(*byte) << (8 * shift);
+-        }
+-        return Some(Report::Buttons(mask));
+-    }
+-    let (mask, offset, count) = match id {
+-        1 if payload.len() >= 12 => (3, 0, 6),
+-        1 if payload.len() >= 6 => (1, 0, 3),
+-        2 if payload.len() >= 6 => (2, 3, 3),
+-        _ => return None,
+-    };
+-    let mut values = [0; 6];
+-    for (out, pair) in values.iter_mut().skip(offset).take(count).zip(payload.as_chunks::<2>().0.iter()) {
+-        *out = i16::from_le_bytes([*pair.first()?, *pair.get(1)?]);
+-    }
+-    Some(Report::Axes { values, mask })
+-}
++pub use craft_ndof::hid::{Report, decode};
+
+ #[derive(Clone, Copy, Debug, Default, PartialEq)]
+ pub struct Motion {
+diff --git a/apps/cadcraft/src/spacemouse/native.rs b/apps/cadcraft/src/spacemouse/native.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c73c828e0eb30afee61ce42b6698adad4e02dc4b
+--- /dev/null
++++ b/apps/cadcraft/src/spacemouse/native.rs
+@@ -0,0 +1,280 @@
++//! Desktop navigation uses the shared reader. CADCraft owns its existing settings,
++//! button bindings, quiet plan navigation and the optional inspection camera.
++use super::{Shared, Status};
++use cadcraft_ui_egui::{CadApp, spacemouse, spacemouse::editing};
++use craft_ndof::{Client, NavigationTarget, Report};
++use egui::{Context, Rect, ViewportId};
++use std::sync::{Arc, Mutex};
++
++pub(super) fn open(shared: &Arc<Mutex<Shared>>, ctx: &Context) -> Option<Client> {
++    let events = shared.clone();
++    let wake = ctx.clone();
++    let client = Client::open_spatial("CADCraft", *b"????", move |event| {
++        let Ok(mut shared) = events.lock() else { return };
++        match event {
++            Report::Buttons(held) => {
++                let old = shared.held;
++                shared.pressed |= held & !old;
++                shared.held = held;
++                shared.status = Status::Connected;
++            }
++            Report::Device { connected } => {
++                shared.status = if connected { Status::Connected } else { Status::Disconnected };
++                shared.held = 0;
++                shared.pressed = 0;
++            }
++            #[cfg(target_os = "windows")]
++            Report::OpenFailed => shared.status = Status::OpenFailed,
++            #[cfg(target_os = "windows")]
++            Report::Calibrating => shared.status = Status::Calibrating,
++            _ => return,
++        }
++        drop(shared);
++        wake.request_repaint();
++    });
++    if let Ok(mut state) = shared.lock() {
++        if let Some(device) = client.as_ref().map(Client::device) {
++            if state.status == Status::Unavailable {
++                state.status = if device == 0 { Status::Searching } else { Status::Connected };
++            }
++            state.device = Some(
++                if cfg!(target_os = "linux") {
++                    "SpaceNav"
++                } else if cfg!(target_os = "windows") {
++                    "HID"
++                } else {
++                    "3DxWare"
++                }
++                .into(),
++            );
++        } else if cfg!(target_os = "macos") {
++            state.detail = Some("3DxWare for macOS is unavailable".into());
++        }
++    }
++    client
++}
++
++fn target(app: &CadApp, ctx: &Context, allowed: bool) -> Option<NavigationTarget> {
++    let settings = &app.spacemouse.settings;
++    if !settings.enabled || app.closing.is_some() || ctx.input(|i| i.pointer.any_down()) {
++        return None;
++    }
++    let canvas = || if allowed { spacemouse::target_id(app).map(NavigationTarget::Canvas) } else { None };
++    if !settings.scroll_panels {
++        return canvas();
++    }
++    if let Some(viewport) = spacemouse::floating_palette(app, ctx) {
++        return Some(NavigationTarget::EguiScroll { viewport, owner: viewport.0, bounds: Rect::EVERYTHING });
++    }
++    let Some(at) = ctx.input(|i| i.pointer.hover_pos()) else { return canvas() };
++    let layer = ctx.layer_id_at(at)?;
++    let scroll = |bounds| Some(NavigationTarget::EguiScroll { viewport: ViewportId::ROOT, owner: layer.id, bounds });
++    if layer.order >= egui::Order::Middle
++        && let Some(area) = ctx.memory(|m| m.area_rect(layer.id))
++        && area.contains(at)
++    {
++        return scroll(area);
++    }
++    if !allowed {
++        return None;
++    }
++    let rect = app.canvas.rect?;
++    if rect.contains(at) {
++        return canvas();
++    }
++    let mut bounds = ctx.content_rect();
++    if at.x < rect.left() {
++        bounds.max.x = rect.left();
++    } else if at.x > rect.right() {
++        bounds.min.x = rect.right();
++    } else if at.y < rect.top() {
++        bounds.max.y = rect.top();
++    } else {
++        bounds.min.y = rect.bottom();
++    }
++    scroll(bounds)
++}
++
++pub(super) fn poll(client: &Client, app: &mut CadApp, ctx: &Context, allowed: bool, moving: &mut bool) {
++    let step = client.frame(ctx, target(app, ctx, allowed), editing);
++    let was_moving = *moving;
++    *moving = step.as_ref().is_some_and(|s| s.moving);
++    if let Some(step) = step.filter(|s| s.motion != [0.0; 4] || s.tilt_roll != [0.0; 2]) {
++        navigate(app, step);
++    } else if !was_moving {
++        return;
++    }
++    if !*moving {
++        spacemouse::release(app);
++    }
++}
++
++fn navigate(app: &mut CadApp, step: craft_ndof::Step) {
++    let settings = &app.spacemouse.settings;
++    let flip = |inverse| if inverse { -1.0 } else { 1.0 };
++    let [right, down, pull, twist] = step.motion;
++    let [pitch, roll] = step.tilt_roll;
++    let (width, height) = app.session.viewport_px;
++    // Calibrate native velocities independently while keeping the existing
++    // sensitivity sliders. Defaults give 4.375 view heights/s and 5.04 log zoom/s.
++    const PAN_GAIN: f64 = 5.46875;
++    const ZOOM_GAIN: f64 = 3.15;
++    // Equal deflection moves equal screen distances on wide and tall monitors.
++    let unit = settings.pan_speed * PAN_GAIN;
++    let pan = [
++        (right * unit * height / width.max(1.0) * flip(settings.invert_pan_x)).clamp(-0.25, 0.25),
++        (-down * unit * flip(settings.invert_pan_y)).clamp(-0.25, 0.25),
++    ];
++    let zoom = (pull * settings.zoom_speed * ZOOM_GAIN * flip(settings.reverse_zoom)).exp().clamp(0.5, 2.0);
++    // Top view is right-handed, +Z towards the eye. Convert device rotation
++    // to the object's pitch, spin and roll in this camera's coordinates.
++    let turn = [pitch, -twist, roll].map(|v| (v * 156.0 * settings.turn_speed).clamp(-90.0, 90.0));
++    if pan == [0.0; 2] && zoom == 1.0 && (!spacemouse::orbiting(app) || !settings.rotation || turn == [0.0; 3]) {
++        return;
++    }
++    if let Err(error) = app.run("ui.spacemouse.navigate", serde_json::json!({"pan":pan,"zoom":zoom,"turn":turn})) {
++        app.set_status(error);
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use cadcraft_engine::Session;
++    use cadcraft_ui_egui::{Services, framework};
++    use std::time::{Duration, Instant};
++
++    fn drawing() -> CadApp {
++        let mut app = CadApp::new(Session::new(), Services::default());
++        app.ui.start_tab = false;
++        app.session.viewport_px = (800.0, 600.0);
++        app
++    }
++
++    #[test]
++    fn panel_hover_redirects_input_but_a_modal_never_moves_the_drawing() {
++        let mut app = drawing();
++        let ctx = Context::default();
++        framework::install_headless(&ctx);
++        let frame = |app: &mut CadApp, pointer| {
++            let input = egui::RawInput {
++                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 1000.0))),
++                events: vec![egui::Event::PointerMoved(pointer)],
++                focused: true,
++                ..Default::default()
++            };
++            ctx.run_ui(input, |ui| app.ui(ui)).textures_delta.clear();
++        };
++        frame(&mut app, egui::Pos2::ZERO);
++        let rect = app.canvas.rect.expect("drawing");
++        frame(&mut app, rect.center());
++        assert!(matches!(target(&app, &ctx, true), Some(NavigationTarget::Canvas(_))));
++        frame(&mut app, egui::pos2(rect.right() + 20.0, rect.center().y));
++        assert!(matches!(target(&app, &ctx, true), Some(NavigationTarget::EguiScroll { .. })));
++        app.spacemouse.settings.scroll_panels = false;
++        assert!(matches!(target(&app, &ctx, true), Some(NavigationTarget::Canvas(_))));
++        assert!(target(&app, &ctx, false).is_none());
++    }
++
++    // Check the painted position, not merely the presence of a wheel event. A
++    // gesture-end event can reach a ScrollArea without scrolling it at all.
++    fn row(app: &mut CadApp, ctx: &Context, at: egui::Pos2, label: &str, region: Rect) -> egui::Pos2 {
++        let input = egui::RawInput {
++            screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 760.0))),
++            events: vec![egui::Event::PointerMoved(at)],
++            focused: true,
++            ..Default::default()
++        };
++        let mut result = ctx.run_ui(input, |ui| app.ui(ui));
++        result.textures_delta.clear();
++        result
++            .shapes
++            .iter()
++            .find_map(|shape| match &shape.shape {
++                egui::Shape::Text(t) if region.contains(t.pos) && t.galley.text() == label => Some(t.pos),
++                _ => None,
++            })
++            .expect("visible row")
++    }
++
++    fn scroll_list(dialog: bool) {
++        let mut app = drawing();
++        let ctx = Context::default();
++        framework::install_headless(&ctx);
++        let label = if dialog {
++            app.spacemouse.highest_button = 24;
++            app.run("ui.spacemouse", serde_json::Value::Null).expect("open settings");
++            app.ui.animations = cadcraft_ui_egui::animation::AnimationPref::Off;
++            "Button 4"
++        } else {
++            "Modify"
++        };
++        for _ in 0..3 {
++            let raw = egui::RawInput {
++                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 760.0))),
++                focused: true,
++                ..Default::default()
++            };
++            ctx.run_ui(raw, |ui| app.ui(ui)).textures_delta.clear();
++        }
++        // Linux also paints a Modify menu above the drawing. Track the row in the left dock.
++        let mut region = Rect::EVERYTHING;
++        if !dialog {
++            let canvas = app.canvas.rect.expect("drawing");
++            region.max.x = canvas.left();
++            region.min.y = canvas.top();
++        }
++        let position = |app: &mut CadApp, at| row(app, &ctx, at, label, region);
++        let at = position(&mut app, egui::pos2(80.0, 300.0)) + egui::vec2(5.0, 5.0);
++        let start = position(&mut app, at);
++        let plan = app.session.state().expect("drawing").view();
++        let mut cap = craft_ndof::Input::default();
++        let now = Instant::now();
++        let destination = target(&app, &ctx, !dialog).expect("palette or dialog");
++        // Check both a firm lift and fractional movement at low pressure.
++        let (lift, frames) = if dialog { (-300, 1) } else { (-12, 12) };
++        for frame in 0..frames {
++            let t = now + Duration::from_millis(16 * frame);
++            cap.fine_scroll(t, [0, 0, lift, 0, 0, 0]);
++            assert!(cap.take(t + Duration::from_millis(16)).route(&ctx, destination, editing).is_none());
++            position(&mut app, at + egui::vec2(15.0, 0.0));
++        }
++        let end = position(&mut app, at);
++        assert!(end.y < start.y, "{label} remained at {start:?} after scrolling to {end:?}");
++        let view = app.session.state().expect("drawing").view();
++        assert_eq!((plan.center, plan.height), (view.center, view.height));
++    }
++
++    #[test]
++    fn scroll_moves_tool_sets_without_moving_the_plan() {
++        scroll_list(false);
++    }
++
++    #[test]
++    fn scroll_moves_dialog_rows_with_animation_off() {
++        scroll_list(true);
++    }
++
++    #[test]
++    fn native_motion_preserves_plan_orientation_and_moves_the_orbit_camera() {
++        let mut app = drawing();
++        app.canvas.list = Some(Default::default());
++        let mut input = craft_ndof::Input::default();
++        let now = Instant::now();
++        input.spatial(now, [0, 0, 0, 120, 120, 120]);
++        let turn = input.take(now + Duration::from_millis(15));
++        let before = app.session.state().expect("model").view();
++        navigate(&mut app, turn);
++        let after = app.session.state().expect("model").view();
++        assert_eq!((before.center, before.height, before.twist), (after.center, after.height, after.twist));
++        app.cmdline("3DORBIT");
++        navigate(&mut app, turn);
++        let state = app.run("ui.spacemouse", serde_json::json!({})).expect("controller");
++        assert_eq!(state["orbit"]["turning"], true);
++        app.cmdline("3DORBIT");
++        input.spatial(now + Duration::from_millis(16), [150, 150, -150, 0, 0, 0]);
++        navigate(&mut app, input.take(now + Duration::from_millis(32)));
++        let view = app.session.state().expect("model").view();
++        assert!(view.center.x < before.center.x && view.center.y < before.center.y && view.height < before.height);
++    }
++}
+diff --git a/crates/io/src/svg_read.rs b/crates/io/src/svg_read.rs
+index bae550c8606b58b548a84c89afc7f89ed2192fdc..e75fce643fbe5cefaeadb9f5c61663fc46b81fec 100644
+--- a/crates/io/src/svg_read.rs
++++ b/crates/io/src/svg_read.rs
+@@ -161,7 +161,7 @@ impl Parser {
+                 Skipped::Style => LeftOut::Style,
+                 Skipped::RoundedCorners => LeftOut::RoundedCorners,
+             };
+-            self.left_out.insert(kind, count);
++            *self.left_out.entry(kind).or_default() += count;
+         }
+         self.drawing.read_notes.extend(self.notes());
+         Ok(())
+@@ -176,7 +176,10 @@ impl Parser {
+         }
+         self.layer = shape.layer;
+         match shape.primitive {
+-            Primitive::Rect { x, y, width, height } => {
++            Primitive::Rect { x, y, width, height, rx, ry } => {
++                if rx > 0.0 || ry > 0.0 {
++                    *self.left_out.entry(LeftOut::RoundedCorners).or_default() += 1;
++                }
+                 let pts = [Vec2::new(x, y), Vec2::new(x + width, y), Vec2::new(x + width, y + height), Vec2::new(x, y + height)];
+                 self.add_polyline(&pts.map(|p| self.map(p)), true)?;
+             }
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 6945ec41bfdb0b78284cd1da8e150b1fd4dfaa5b..128ebf6ad6dc6c62afc79e70eed7d26c1b341a32 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -19,6 +19,8 @@ cadcraft-geom = { workspace = true }
+ cadcraft-color = { workspace = true }
+ cadcraft-doc = { workspace = true }
+ cadcraft-render = { workspace = true }
++craft-raster3d = { workspace = true }
++
+ cadcraft-engine = { workspace = true }
+ cadcraft-io = { workspace = true }
+ craft-image-codecs = { workspace = true }
+@@ -37,6 +39,7 @@ image = { workspace = true }
+ web-time = { workspace = true }
+
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++craft-raster3d = { workspace = true, features = ["parallel"] }
+ # The picture on the system clipboard when it also holds text (cells copied in a spreadsheet).
+ arboard = { workspace = true, features = ["image-data"] }
+ craft-update = { workspace = true }
+diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
+index 187b191624717205a646d424da69435078db719d..70b0e798ae4957c99e942e48e5291263f26b702d 100644
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -1390,6 +1390,11 @@ pub fn show(app: &mut CadApp, ui: &mut egui::Ui) {
+     let xf = Xf { rect, center: view.center, scale, twist: view.twist };
+     app.canvas.xf = Some(xf);
+
++    if crate::spacemouse::orbit::current(app) {
++        draw_tiles(app, ui, &tiles);
++        crate::spacemouse::orbit::draw(app, ui, rect, resp.hovered() && ui.input(|i| i.pointer.hover_pos().is_some_and(|p| rect.contains(p))));
++        return;
++    }
+     // ---------- input ----------
+     let pointer = ui.input(|i| PointerInput {
+         hover_pos: i.pointer.hover_pos(),
+diff --git a/crates/ui-egui/src/framework.rs b/crates/ui-egui/src/framework.rs
+index 93b232cf2f81ec5202bc81e0e267bb157f69816a..0cf780a01c4d6df3f34869cdf0b6347d5b7864cb 100644
+--- a/crates/ui-egui/src/framework.rs
++++ b/crates/ui-egui/src/framework.rs
+@@ -83,7 +83,7 @@ pub fn install_headless(ctx: &egui::Context) {
+ pub(crate) fn host() -> Arc<Host> {
+     Arc::new(
+         Host::builder(AppInfo { id: "cadcraft", name: "CADCraft", version: env!("CARGO_PKG_VERSION") })
+-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.cadcraft.png"))
++            .app_icon(craft_host::AppIconSource::new(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.cadcraft.png")))
+             .build(),
+     )
+ }
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 450f5d093ae67ff17a44b817dd8271c5d80bfff4..ab96fea028a7f1543d8b2a9343dac6892d66c9cf 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -1542,6 +1542,7 @@ impl CadApp {
+     /// pass index is zero. `current_pass_index() == 0` is therefore the frame guard: true on the
+     /// first pass and every hidden tick, false on later passes.
+     pub fn logic(&mut self, ctx: &egui::Context) {
++        spacemouse::before_frame(self, ctx);
+         file_provider_app::tick(self);
+         // Consume-based queues: each item is handled once, whichever callback delivers it. A
+         // reply arriving during a later pass is never starved until the next frame.
+diff --git a/crates/ui-egui/src/spacemouse.rs b/crates/ui-egui/src/spacemouse.rs
+index 4285621653c34627716519a73a7c40871e2c01b5..8a009783bc02a0a90b22defb80d501068c24f45c 100644
+--- a/crates/ui-egui/src/spacemouse.rs
++++ b/crates/ui-egui/src/spacemouse.rs
+@@ -3,6 +3,7 @@
+
+ pub mod bindings;
+ mod buttons_ui;
++pub(crate) mod orbit;
+
+ use cadcraft_engine::View;
+ use cadcraft_geom::Vec2;
+@@ -21,6 +22,12 @@ pub struct Settings {
+     /// Exponential zoom rate per second at full deflection.
+     pub zoom_speed: f64,
+     pub reverse_zoom: bool,
++    /// Object mode only. Plan views always stay on the drawing plane.
++    pub rotation: bool,
++    pub turn_speed: f64,
++    pub auto_center: bool,
++    pub show_orbit_point: bool,
++    pub scroll_panels: bool,
+     /// Flip the left/right (`x`) or up/down (`y`) direction of panning.
+     pub invert_pan_x: bool,
+     pub invert_pan_y: bool,
+@@ -37,6 +44,11 @@ impl Default for Settings {
+             pan_speed: 0.8,
+             zoom_speed: 1.6,
+             reverse_zoom: false,
++            rotation: true,
++            turn_speed: 1.0,
++            auto_center: true,
++            show_orbit_point: true,
++            scroll_panels: true,
+             invert_pan_x: false,
+             invert_pan_y: false,
+             buttons: bindings::default_buttons(),
+@@ -73,10 +85,13 @@ impl Status {
+
+ #[derive(Default)]
+ pub struct State {
++    preview: Option<orbit::Preview>,
+     pub settings: Settings,
+     pub status: Status,
+     pub device: Option<String>,
+     pub detail: Option<String>,
++    /// The host can route six-axis motion to the orbit preview and scrollable panels.
++    pub spatial_input: bool,
+     /// The native host consumes this request; no device I/O runs on the UI thread.
+     pub calibrate_requested: bool,
+     /// Device buttons held down now (bit 0 is button 1), written by the native host. The dialog
+@@ -94,7 +109,8 @@ impl State {
+             return Err("3D mouse settings must be a JSON object".into());
+         }
+         let mut settings: Settings = serde_json::from_value(value.clone()).map_err(|e| e.to_string())?;
+-        if !settings.pan_speed.is_finite()
++        if !(0.1..=3.0).contains(&settings.turn_speed)
++            || !settings.pan_speed.is_finite()
+             || !(0.1..=3.0).contains(&settings.pan_speed)
+             || !settings.zoom_speed.is_finite()
+             || !(0.1..=3.0).contains(&settings.zoom_speed)
+@@ -131,6 +147,7 @@ impl State {
+
+     fn summary(&self) -> Value {
+         json!({
++            "orbit": self.preview.as_ref().map(orbit::Preview::describe),
+             "settings": self.settings,
+             "status": self.status,
+             "device": self.device,
+@@ -142,6 +159,15 @@ impl State {
+
+ pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
+     match id {
++        "3dorbit" | "3do" | "orbit" => {
++            let result = orbit::toggle(app);
++            if let Err(reason) = &result {
++                app.set_status(reason.clone());
++            }
++            Some(result)
++        }
++        "zoom.extents" if orbit::current(app) => Some(fit_preview(app)),
++        "zoom" if params.get("mode").and_then(Value::as_str) == Some("extents") && orbit::current(app) => Some(fit_preview(app)),
+         "ui.spacemouse" => {
+             if params.is_null() {
+                 app.ui.dialog = Some("spacemouse".into());
+@@ -164,6 +190,53 @@ pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value,
+     }
+ }
+
++fn fit_preview(app: &mut CadApp) -> Result<Value, String> {
++    let (width, height) = app.session.viewport_px;
++    let preview = app.spacemouse.preview.as_mut().ok_or("No orbit preview")?;
++    preview.fit(width / height.max(1.0));
++    Ok(preview.describe())
++}
++
++/// End a gesture when input stops or its viewport loses focus. Keep the last good pivot.
++pub fn release(app: &mut CadApp) {
++    if let Some(preview) = app.spacemouse.preview.as_mut() {
++        preview.release();
++    }
++}
++
++/// Focus only protects editable fields. The drawing can keep keyboard focus
++/// underneath a scrollable dialog.
++#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++pub fn editing(ctx: &egui::Context) -> Option<egui::Rect> {
++    let id = ctx.memory(|m| m.focused())?;
++    if id == crate::framework::drawing_id() {
++        return None;
++    }
++    ctx.read_response(id).map(|r| r.rect)
++}
++
++/// A detached palette gets its own input pass with window-local coordinates.
++#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++pub fn floating_palette(app: &CadApp, ctx: &egui::Context) -> Option<egui::ViewportId> {
++    if crate::docking::native_input_blocked(app, ctx) {
++        return None;
++    }
++    let host = craft_ui::runtime::windows::WindowHost::of(ctx);
++    let id = host.viewport_at(host.desktop_pointer()?)?;
++    (id != egui::ViewportId::ROOT).then_some(id)
++}
++
++/// True only while the current canvas has a live inspection camera.
++pub fn orbiting(app: &CadApp) -> bool {
++    orbit::current(app)
++}
++
++/// The active document, tile and navigation mode together own a gesture.
++pub fn target_id(app: &CadApp) -> Option<u64> {
++    let state = app.session.state().ok()?;
++    Some(egui::Id::unique(("cad-3d-mouse", state.uid, state.tiles.active, orbit::current(app))).value())
++}
++
+ /// One frame of fractional pan and magnification, shared by device input and the control API.
+ /// Quiet view updates keep model/paper/tiled/floating viewport handling in the engine and do
+ /// not flood ZOOM Previous's history with one entry per frame.
+@@ -181,9 +254,26 @@ fn navigate(app: &mut CadApp, params: &Value) -> Result<Value, String> {
+     }
+     let (width, height) = app.session.viewport_px;
+     let aspect = width / height.max(1.0);
++    if orbit::current(app) {
++        let turn = match params.get("turn") {
++            Some(value) => serde_json::from_value::<[f64; 3]>(value.clone()).map_err(|_| "Expected three rotation angles in degrees")?,
++            None => [0.0; 3],
++        };
++        if !turn.iter().all(|angle| angle.abs() <= 90.0) {
++            return Err("Rotation frame is outside its limits".into());
++        }
++        let [a, b, c] = turn.map(f64::to_radians);
++        let orbit = app.spacemouse.preview.as_mut().ok_or("No orbit preview")?;
++        if [x, y, a, b, c] == [0.0; 5] && zoom == 1.0 {
++            orbit.release();
++        } else {
++            orbit.step(&app.spacemouse.settings, aspect, [x, y], zoom, cadcraft_geom::Vec3::new(a, b, c));
++        }
++        return Ok(orbit.describe());
++    }
+     let state = app.session.state_mut().map_err(|e| e.to_string())?;
+     let view = state.view();
+-    let center = view.center - Vec2::new(x * view.height * aspect, y * view.height);
++    let center = view.center - Vec2::new(x * view.height * aspect, y * view.height).rotate(-view.twist);
+     let height = (view.height / zoom).clamp(1e-9, 1e12);
+     if !center.is_finite() || !height.is_finite() {
+         return Err("3D mouse navigation would produce an invalid view".into());
+@@ -193,40 +283,87 @@ fn navigate(app: &mut CadApp, params: &Value) -> Result<Value, String> {
+ }
+
+ /// 3D Mouse window showing connection status, detected device/detail, the navigation settings and
+-/// the button bindings, with a Calibrate action (which stays here even if the buttons are cleared).
++/// the button bindings. SpaceNav and 3DxWare handle their own calibration.
+ pub fn dialog(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
+-    egui::Window::new(crate::tl!("3D Mouse")).id(egui::Id::unique("spacemouse")).open(open).resizable(false).show(ctx, |ui| {
+-        ui.label(crate::i18n::t(app.spacemouse.status.message()));
+-        if let Some(device) = &app.spacemouse.device {
+-            ui.label(device);
+-        }
+-        if let Some(detail) = &app.spacemouse.detail {
+-            ui.label(detail);
+-        }
+-        ui.separator();
+-        let mut settings = app.spacemouse.settings.clone();
+-        let mut changed = ui.checkbox(&mut settings.enabled, crate::tl!("Enable 3D mouse navigation")).changed();
+-        changed |= ui.add(egui::Slider::new(&mut settings.pan_speed, 0.1..=3.0).text(crate::tl!("Pan sensitivity"))).changed();
+-        changed |= ui.add(egui::Slider::new(&mut settings.zoom_speed, 0.1..=3.0).text(crate::tl!("Zoom sensitivity"))).changed();
+-        changed |= ui.checkbox(&mut settings.reverse_zoom, crate::tl!("Reverse zoom direction")).changed();
+-        changed |= ui.checkbox(&mut settings.invert_pan_x, crate::tl!("Reverse left/right pan")).changed();
+-        changed |= ui.checkbox(&mut settings.invert_pan_y, crate::tl!("Reverse up/down pan")).changed();
+-        ui.separator();
+-        changed |= buttons_ui::section(ui, &app.spacemouse, &mut settings);
+-        if changed && let Err(error) = app.run("ui.spacemouse", json!({"settings": settings})) {
+-            app.set_status(error);
+-        }
+-        ui.separator();
+-        if ui
+-            .add_enabled(matches!(app.spacemouse.status, Status::Connected | Status::Calibrating), egui::Button::new(crate::tl!("Calibrate")))
+-            .clicked()
+-        {
+-            let _ = app.run("ui.spacemouse.calibrate", Value::Null);
+-        }
+-        ui.label(crate::tl!("Move sideways to pan; push/pull or twist to zoom."));
+-        ui.label(crate::tl!("Press a device button to find its row. Calibrate always stays available here."));
+-    });
++    let mut close = false;
++    egui::Window::new(crate::tl!("3D Mouse"))
++        .id(egui::Id::unique("spacemouse"))
++        .open(open)
++        .resizable(false)
++        .default_height(580.0)
++        .vscroll(cfg!(any(target_os = "macos", target_os = "linux", target_os = "windows")))
++        .show(ctx, |ui| {
++            ui.label(crate::i18n::t(app.spacemouse.status.message()));
++            if let Some(device) = &app.spacemouse.device {
++                ui.label(device);
++            }
++            if let Some(detail) = &app.spacemouse.detail {
++                ui.label(detail);
++            }
++            ui.separator();
++            let uses_shared_reader = cfg!(target_os = "macos") || app.spacemouse.spatial_input;
++            let mut settings = app.spacemouse.settings.clone();
++            let mut changed = ui.checkbox(&mut settings.enabled, crate::tl!("Enable 3D mouse navigation")).changed();
++            changed |= ui.add(egui::Slider::new(&mut settings.pan_speed, 0.1..=3.0).text(crate::tl!("Pan sensitivity"))).changed();
++            changed |= ui.add(egui::Slider::new(&mut settings.zoom_speed, 0.1..=3.0).text(crate::tl!("Zoom sensitivity"))).changed();
++            changed |= ui.checkbox(&mut settings.reverse_zoom, crate::tl!("Reverse zoom direction")).changed();
++            changed |= ui.checkbox(&mut settings.invert_pan_x, crate::tl!("Reverse left/right pan")).changed();
++            changed |= ui.checkbox(&mut settings.invert_pan_y, crate::tl!("Reverse up/down pan")).changed();
++            if uses_shared_reader {
++                changed |= ui.checkbox(&mut settings.scroll_panels, crate::tl!("Scroll panels and dialogs")).changed();
++                ui.separator();
++                ui.horizontal(|ui| {
++                    let label = if app.spacemouse.preview.is_some() { crate::tl!("Return to plan") } else { crate::tl!("Orbit preview") };
++                    if ui.button(label).clicked() && app.run("3dorbit", Value::Null).is_ok() {
++                        close = true;
++                    }
++                    changed |= ui.checkbox(&mut settings.rotation, crate::tl!("Tilt, spin and roll")).changed();
++                });
++                changed |= ui.add(egui::Slider::new(&mut settings.turn_speed, 0.1..=3.0).text(crate::tl!("Rotation sensitivity"))).changed();
++                ui.horizontal(|ui| {
++                    changed |= ui.checkbox(&mut settings.auto_center, crate::tl!("Automatic orbit center")).changed();
++                    changed |= ui.checkbox(&mut settings.show_orbit_point, crate::tl!("Show orbit point")).changed();
++                });
++            }
++            ui.separator();
++            changed |= buttons_ui::section(ui, &app.spacemouse, &mut settings);
++            if changed && let Err(error) = app.run("ui.spacemouse", json!({"settings": settings})) {
++                app.set_status(error);
++            }
++            ui.separator();
++            if ui
++                .add_enabled(matches!(app.spacemouse.status, Status::Connected | Status::Calibrating), egui::Button::new(crate::tl!("Calibrate")))
++                .clicked()
++            {
++                let _ = app.run("ui.spacemouse.calibrate", Value::Null);
++            }
++            if uses_shared_reader {
++                ui.label(crate::tl!("Slide or lift to pan. Pull to zoom in. Use Orbit to rotate."));
++            } else {
++                ui.label(crate::tl!("Move sideways to pan; push/pull or twist to zoom."));
++                ui.label(crate::tl!("Press a device button to find its row. Calibrate always stays available here."));
++            }
++        });
++    if close {
++        *open = false;
++    }
+ }
+
+ #[cfg(test)]
+ mod tests;
++
++pub(crate) fn before_frame(app: &mut CadApp, ctx: &egui::Context) {
++    if app.spacemouse.preview.is_none() {
++        return;
++    }
++    if !orbit::current(app)
++        || (app.ui.dialog.is_none()
++            && !app.shows_modal()
++            && !egui::Popup::is_any_open(ctx)
++            && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)))
++    {
++        app.spacemouse.preview = None;
++    } else if ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::WindowFocused(false)))) {
++        release(app);
++    }
++}
+diff --git a/crates/ui-egui/src/spacemouse/orbit.rs b/crates/ui-egui/src/spacemouse/orbit.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..89f9000b2293406970d4c7a18b85fe4b0ebcb547
+--- /dev/null
++++ b/crates/ui-egui/src/spacemouse/orbit.rs
+@@ -0,0 +1,214 @@
++//! Orthographic inspection of the drawing. The drafting view (including its
++//! history, snap transform and UCS) stays intact until the preview closes.
++mod scene;
++
++use super::Settings;
++use crate::CadApp;
++use crate::theme::Tokens;
++use cadcraft_doc::Space;
++use cadcraft_geom::Vec3;
++use egui::{Align2, Color32, FontId, Pos2, Rect, Stroke, Ui, vec2};
++use scene::Scene;
++
++#[derive(Clone, Copy, PartialEq)]
++struct Camera {
++    center: Vec3,
++    right: Vec3,
++    up: Vec3,
++    height: f64,
++}
++
++impl Camera {
++    fn local(self, p: Vec3) -> Vec3 {
++        let v = p - self.center;
++        Vec3::new(v.dot(self.right), v.dot(self.up), v.dot(self.right.cross(self.up)))
++    }
++
++    fn world(self, v: Vec3) -> Vec3 {
++        self.right * v.x + self.up * v.y + self.right.cross(self.up) * v.z
++    }
++
++    fn screen_local(self, rect: Rect, v: Vec3) -> Pos2 {
++        let k = f64::from(rect.height()) / self.height;
++        rect.center() + vec2((v.x * k) as f32, (-v.y * k) as f32)
++    }
++
++    fn screen(self, rect: Rect, p: Vec3) -> Pos2 {
++        self.screen_local(rect, self.local(p))
++    }
++
++    fn turn(&mut self, pivot: Vec3, rotation: Vec3) {
++        // A single axis-angle rotation keeps simultaneous tilt, twist and roll
++        // independent of processing order. The eye turns opposite the object.
++        let angle = rotation.len();
++        if angle <= 1e-12 {
++            return;
++        }
++        let axis = self.world(rotation) * (-1.0 / angle);
++        let (s, c) = angle.sin_cos();
++        let rotate = |v: Vec3| v * c + axis.cross(v) * s + axis * (axis.dot(v) * (1.0 - c));
++        self.center = pivot + rotate(self.center - pivot);
++        self.right = rotate(self.right).normalized();
++        let normal = self.right.cross(rotate(self.up)).normalized();
++        self.up = normal.cross(self.right);
++    }
++}
++
++pub(super) struct Preview {
++    identity: (u64, u64, usize),
++    camera: Camera,
++    scene: Scene,
++    pivot: Option<Vec3>,
++    active: bool,
++    turning: bool,
++}
++
++fn identity(app: &CadApp) -> Option<(u64, u64, usize)> {
++    let state = app.session.state().ok()?;
++    (state.space == Space::Model && !app.ui.start_tab && !app.session.prompting()).then_some((state.uid, state.revision, state.tiles.active))
++}
++
++pub(super) fn toggle(app: &mut CadApp) -> Result<serde_json::Value, String> {
++    if app.spacemouse.preview.take().is_some() {
++        return Ok(false.into());
++    }
++    let id = identity(app).ok_or("Finish the current command and open a model space view to orbit")?;
++    let state = app.session.state().map_err(|e| e.to_string())?;
++    let view = state.view();
++    let (s, c) = view.twist.sin_cos();
++    let camera =
++        Camera { center: Vec3::new(view.center.x, view.center.y, 0.0), right: Vec3::new(c, -s, 0.0), up: Vec3::new(s, c, 0.0), height: view.height };
++    let list = app.canvas.list.as_ref().ok_or("Wait for the drawing to appear before orbiting")?;
++    let scene = Scene::build(state, list, &app.session.selection(), Tokens::get().canvas);
++    app.spacemouse.preview = Some(Preview { identity: id, camera, scene, pivot: None, active: false, turning: false });
++    Ok(true.into())
++}
++
++pub(crate) fn current(app: &CadApp) -> bool {
++    app.spacemouse.preview.as_ref().is_some_and(|preview| Some(preview.identity) == identity(app))
++}
++
++impl Preview {
++    pub(super) fn step(&mut self, settings: &Settings, aspect: f64, pan: [f64; 2], zoom: f64, rotation: Vec3) {
++        let previous = self.camera;
++        if !self.active {
++            self.pivot = if settings.auto_center { self.scene.pick(previous, aspect).or(self.pivot) } else { None };
++            self.active = true;
++        }
++        let pivot = *self.pivot.get_or_insert(previous.center);
++        self.turning = rotation.len() > 1e-12 && settings.rotation;
++        if self.turning {
++            self.camera.turn(pivot, rotation);
++        }
++        self.camera.height = (previous.height / zoom).clamp(1e-9, 1e12);
++        let delta = self.camera.right * (pan[0] * aspect) + self.camera.up * pan[1];
++        self.camera.center = self.camera.center - delta * self.camera.height;
++        if !self.camera.center.is_finite() || !self.camera.height.is_finite() {
++            self.camera = previous;
++            self.release();
++        }
++    }
++
++    pub(super) fn release(&mut self) {
++        self.active = false;
++        self.turning = false;
++    }
++
++    pub(super) fn fit(&mut self, aspect: f64) {
++        self.scene.fit(&mut self.camera, aspect);
++        self.pivot = None;
++        self.release();
++    }
++
++    pub(super) fn describe(&self) -> serde_json::Value {
++        let v = |p: Vec3| [p.x, p.y, p.z];
++        serde_json::json!({"center":v(self.camera.center),"height":self.camera.height,"right":v(self.camera.right),
++            "up":v(self.camera.up),"pivot":self.pivot.map(v),"turning":self.turning})
++    }
++}
++
++pub(crate) fn draw(app: &mut CadApp, ui: &mut Ui, rect: Rect, hovered: bool) {
++    let settings = &app.spacemouse.settings;
++    let modal = app.shows_modal() || app.ui.dialog.is_some() || egui::Popup::is_any_open(ui.ctx());
++    let Some(orbit) = app.spacemouse.preview.as_mut() else { return };
++    let aspect = f64::from(rect.aspect_ratio());
++    let t = Tokens::get();
++    let painter = ui.painter_at(rect);
++    painter.rect_filled(rect, 0.0, t.canvas);
++    if ui.input(|i| i.pointer.button_released(egui::PointerButton::Middle)) {
++        orbit.release();
++    }
++    if rect.is_positive() && !modal && hovered {
++        let (held, shift, delta, scroll, double, at) = ui.input(|i| {
++            (
++                i.pointer.middle_down(),
++                i.modifiers.shift,
++                i.pointer.delta(),
++                i.smooth_scroll_delta.y,
++                i.pointer.button_double_clicked(egui::PointerButton::Middle),
++                i.pointer.hover_pos(),
++            )
++        });
++        if double {
++            orbit.fit(aspect);
++        } else if held && delta != egui::Vec2::ZERO {
++            let dx = f64::from(delta.x);
++            let dy = f64::from(delta.y);
++            if shift {
++                orbit.step(settings, aspect, [0.0; 2], 1.0, Vec3::new(dy, dx, 0.0) * 0.009);
++            } else {
++                orbit.step(settings, aspect, [dx / f64::from(rect.width()), -dy / f64::from(rect.height())], 1.0, Vec3::ZERO);
++            }
++        } else if scroll != 0.0
++            && let Some(at) = at
++        {
++            let v = at - rect.center();
++            let c = &mut orbit.camera;
++            let old = c.height;
++            c.height = (old * (-f64::from(scroll) * 0.003).exp()).clamp(1e-9, 1e12);
++            c.center = c.center + (c.right * f64::from(v.x) - c.up * f64::from(v.y)) * ((old - c.height) / f64::from(rect.height()));
++            orbit.release();
++        }
++    }
++    orbit.scene.draw(&painter, rect, orbit.camera, orbit.active);
++    if orbit.turning
++        && settings.show_orbit_point
++        && let Some(point) = orbit.pivot
++    {
++        let at = orbit.camera.screen(rect, point);
++        if rect.contains(at) {
++            painter.circle_filled(at, 4.5, Color32::from_black_alpha(190));
++            painter.circle_filled(at, 3.5, Tokens::ORBIT_POINT);
++        }
++    }
++    // Screen-space triad follows the camera, even when looking straight down an axis.
++    if rect.width() > 260.0 && rect.height() > 120.0 {
++        let base = rect.right_top() + vec2(-55.0, 55.0);
++        let [x, y, z] = t.orbit_axes();
++        for (v, label, color) in [(Vec3::new(1.0, 0.0, 0.0), "X", x), (Vec3::new(0.0, 1.0, 0.0), "Y", y), (Vec3::Z, "Z", z)] {
++            let dir = vec2(v.dot(orbit.camera.right) as f32, -v.dot(orbit.camera.up) as f32);
++            painter.line_segment([base, base + dir * 30.0], Stroke::new(2.0, color));
++            painter.text(base + dir * 40.0, Align2::CENTER_CENTER, label, FontId::proportional(12.0), color);
++        }
++    }
++    let mut exit = false;
++    ui.scope_builder(egui::UiBuilder::new().max_rect(rect.shrink(9.0)), |ui| {
++        ui.horizontal(|ui| {
++            egui::Frame::popup(ui.style()).show(ui, |ui| {
++                ui.strong(crate::tl!("Orbit preview"));
++                if ui.button(crate::tl!("Fit")).clicked() {
++                    orbit.fit(aspect);
++                }
++                if ui.button(crate::tl!("Return to plan (Esc)")).clicked() {
++                    exit = true;
++                }
++            });
++        });
++    });
++    if exit {
++        app.spacemouse.preview = None;
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/crates/ui-egui/src/spacemouse/orbit/scene.rs b/crates/ui-egui/src/spacemouse/orbit/scene.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b987b02cbfa84d8d3ca9e9dc6fa7050917f5cb79
+--- /dev/null
++++ b/crates/ui-egui/src/spacemouse/orbit/scene.rs
+@@ -0,0 +1,264 @@
++//! Model-space geometry for an orthographic inspection. Keep the display list's
++//! resolved drafting colours and flattened block contents. Recover depth from
++//! entities whose plan projection loses it, including edge-on faces.
++use std::collections::{HashMap, HashSet};
++
++use cadcraft_color::Rgb;
++use cadcraft_doc::{EntityKind, Face3d, Handle};
++use cadcraft_geom::{Vec2, Vec3};
++use cadcraft_render::{DisplayList, Kind};
++use egui::{Color32, Painter, Rect, Stroke};
++
++use super::Camera;
++use cadcraft_engine::DocState;
++mod shading;
++
++#[derive(Clone, Copy)]
++struct Bounds {
++    lo: Vec3,
++    hi: Vec3,
++}
++
++impl Bounds {
++    fn add(bounds: &mut Option<Self>, p: Vec3) {
++        let b = bounds.get_or_insert(Self { lo: p, hi: p });
++        b.lo = Vec3::new(b.lo.x.min(p.x), b.lo.y.min(p.y), b.lo.z.min(p.z));
++        b.hi = Vec3::new(b.hi.x.max(p.x), b.hi.y.max(p.y), b.hi.z.max(p.z));
++    }
++
++    fn center(self) -> Vec3 {
++        self.lo * 0.5 + self.hi * 0.5
++    }
++
++    fn extent(self, axis: Vec3) -> f64 {
++        (self.hi - self.lo).dot(Vec3::new(axis.x.abs(), axis.y.abs(), axis.z.abs()))
++    }
++
++    fn fits(self, camera: Camera, aspect: f64) -> bool {
++        let center = camera.local(self.center());
++        center.x.abs() + self.extent(camera.right) * 0.4 <= camera.height * aspect * 0.5
++            && center.y.abs() + self.extent(camera.up) * 0.4 <= camera.height * 0.5
++    }
++}
++
++struct Edge(Vec3, Vec3, Color32);
++struct Surface([Vec3; 3], Color32);
++
++#[derive(Default)]
++pub(super) struct Scene {
++    shaded: Option<shading::Frame>,
++    edges: Vec<Edge>,
++    faces: Vec<Surface>,
++    bounds: Option<Bounds>,
++    selected: Option<Bounds>,
++}
++
++impl Scene {
++    fn include(&mut self, p: Vec3, selected: bool) {
++        Bounds::add(&mut self.bounds, p);
++        if selected {
++            Bounds::add(&mut self.selected, p);
++        }
++    }
++
++    pub(super) fn edge(&mut self, a: Vec3, b: Vec3, color: Color32, selected: bool) {
++        if a.is_finite() && b.is_finite() {
++            self.include(a, selected);
++            self.include(b, selected);
++            self.edges.push(Edge(a, b, color));
++        }
++    }
++
++    pub(super) fn triangle(&mut self, p: [Vec3; 3], color: Color32, selected: bool) {
++        if p.iter().all(|v| v.is_finite()) {
++            for v in p {
++                self.include(v, selected);
++            }
++            self.faces.push(Surface(p, color));
++        }
++    }
++
++    fn face(&mut self, face: &Face3d, color: Color32, selected: bool) {
++        let [a, b, c, d] = face.corners;
++        self.triangle([a, b, c], color, selected);
++        if c != d {
++            self.triangle([a, c, d], color, selected);
++        }
++    }
++
++    pub(super) fn build(state: &DocState, list: &DisplayList, selection: &[Handle], bg: Color32) -> Self {
++        let doc = &state.doc;
++        let selected: HashSet<_> = selection.iter().copied().collect();
++        let mut scene = Self::default();
++        let background = Rgb(bg.r(), bg.g(), bg.b());
++        let mut colours = HashMap::new();
++        for prim in &list.prims {
++            let rgb = prim.display_rgb(background);
++            let color = Color32::from_rgba_unmultiplied(rgb.0, rgb.1, rgb.2, prim.alpha());
++            colours.entry(prim.handle).or_insert(color);
++            let Some(entity) = doc.model.get(prim.handle) else { continue };
++            let z = match &entity.kind {
++                EntityKind::Line(_) | EntityKind::Point(_) | EntityKind::Polyline3d(_) | EntityKind::Face3d(_) | EntityKind::PolyfaceMesh(_) => {
++                    continue;
++                }
++                EntityKind::Circle(c) => c.center.z,
++                EntityKind::Arc(a) => a.center.z,
++                EntityKind::Ellipse(e) => e.center.z,
++                EntityKind::LwPolyline(p) => p.elevation,
++                _ => 0.0,
++            };
++            let lift = |v: Vec2| Vec3::new(v.x, v.y, z);
++            let sel = selected.contains(&prim.handle);
++            let start = prim.start as usize;
++            let end = start + prim.len as usize;
++            match prim.kind {
++                Kind::Tris => {
++                    for tri in list.tris[start..end].as_chunks::<3>().0 {
++                        scene.triangle(tri.map(lift), color, sel);
++                    }
++                }
++                Kind::Polyline | Kind::Image { .. } => {
++                    let points = &list.verts[start..end];
++                    for w in points.windows(2) {
++                        scene.edge(lift(w[0]), lift(w[1]), color, sel);
++                    }
++                    if matches!(prim.kind, Kind::Image { .. }) && points.len() == 4 {
++                        scene.edge(lift(points[3]), lift(points[0]), color, sel);
++                    }
++                }
++                Kind::Point => {
++                    let p = lift(list.verts[start]);
++                    scene.edge(p, p, color, sel);
++                }
++                Kind::Mask | Kind::Infinite { .. } => {}
++            }
++        }
++        for e in doc.model.iter().filter(|e| state.shows(e)) {
++            let sel = selected.contains(&e.handle);
++            let color = colours.get(&e.handle).copied().unwrap_or_else(|| if bg.r() > 128 { Color32::BLACK } else { Color32::WHITE });
++            match &e.kind {
++                EntityKind::Line(l) => scene.edge(l.a, l.b, color, sel),
++                EntityKind::Point(v) => scene.edge(v.p, v.p, color, sel),
++                EntityKind::Polyline3d(p) => {
++                    for w in p.points.windows(2) {
++                        scene.edge(w[0], w[1], color, sel);
++                    }
++                    if p.closed
++                        && let (Some(a), Some(b)) = (p.points.first(), p.points.last())
++                    {
++                        scene.edge(*a, *b, color, sel);
++                    }
++                }
++                EntityKind::Face3d(f) => scene.face(f, color, sel),
++                EntityKind::PolyfaceMesh(mesh) => {
++                    for indices in &mesh.faces {
++                        if let Some(face) = mesh.face3d(indices) {
++                            scene.face(&face, color, sel);
++                        }
++                    }
++                }
++                _ => {}
++            }
++        }
++        scene
++    }
++
++    pub(super) fn fit(&self, camera: &mut Camera, aspect: f64) {
++        if let Some(b) = self.bounds {
++            camera.center = b.center();
++            let height = 1.1 * b.extent(camera.up).max(b.extent(camera.right) / aspect);
++            if height.is_finite() && height > 1e-9 {
++                camera.height = height.clamp(1e-9, 1e12);
++            }
++        }
++    }
++
++    pub(super) fn pick(&self, cam: Camera, aspect: f64) -> Option<Vec3> {
++        if let Some(sel) = self.selected {
++            return Some(sel.center());
++        }
++        let b = self.bounds?;
++        if b.fits(cam, aspect) {
++            return Some(b.center());
++        }
++        // A central square one tenth of the view width across. Find the frontmost
++        // clipped point, breaking equal-depth ties by distance to the optical axis.
++        let r = cam.height * aspect * 0.05;
++        let mut best = None::<Vec3>;
++        let mut consider = |p: Vec3| {
++            if p.is_finite() && best.is_none_or(|old| p.z > old.z || (p.z == old.z && p.xy().dot(p.xy()) < old.xy().dot(old.xy()))) {
++                best = Some(p);
++            }
++        };
++        for &Edge(a, b, _) in &self.edges {
++            clip(cam.local(a), cam.local(b), r, &mut consider);
++        }
++        for &Surface(points, _) in &self.faces {
++            let [a, b, c] = points.map(|p| cam.local(p));
++            for (p, q) in [(a, b), (b, c), (c, a)] {
++                clip(p, q, r, &mut consider);
++            }
++            // The central square can be wholly inside a face, with no edge in it.
++            let u = b - a;
++            let v = c - a;
++            let det = u.xy().cross(v.xy());
++            if det == 0.0 {
++                continue;
++            }
++            for (x, y) in [(0.0, 0.0), (-r, -r), (r, -r), (r, r), (-r, r)] {
++                let p = Vec2::new(x, y) - a.xy();
++                let s = p.cross(v.xy()) / det;
++                let t = u.xy().cross(p) / det;
++                if s >= 0.0 && t >= 0.0 && s + t <= 1.0 {
++                    consider(Vec3::new(x, y, a.z + s * u.z + t * v.z));
++                }
++            }
++        }
++        best.map(|p| cam.center + cam.world(p))
++    }
++
++    pub(super) fn draw(&mut self, painter: &Painter, rect: Rect, cam: Camera, moving: bool) {
++        if !self.faces.is_empty() && rect.is_positive() {
++            shading::draw(&mut self.shaded, &self.faces, painter, rect, cam, moving);
++        }
++        for &Edge(a, b, col) in &self.edges {
++            let points = [a, b].map(|p| cam.screen(rect, p));
++            if points.iter().all(|p| p.is_finite()) && rect.intersects(Rect::from_two_pos(points[0], points[1])) {
++                if a == b {
++                    painter.circle_filled(points[0], 1.8, col);
++                } else {
++                    painter.line_segment(points, Stroke::new(1.15, col));
++                }
++            }
++        }
++    }
++}
++
++/// Clip an edge to the pick square in camera space, preserving its depth.
++fn clip(a: Vec3, b: Vec3, r: f64, consider: &mut impl FnMut(Vec3)) {
++    let v = b - a;
++    let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
++    for (p, d) in [(a.x, v.x), (a.y, v.y)] {
++        if d == 0.0 {
++            if p.abs() > r {
++                return;
++            }
++        } else {
++            let (u, w) = ((-r - p) / d, (r - p) / d);
++            lo = lo.max(u.min(w));
++            hi = hi.min(u.max(w));
++            if lo > hi {
++                return;
++            }
++        }
++    }
++    let len2 = v.xy().dot(v.xy());
++    let t = if v.z > 0.0 {
++        hi
++    } else if v.z < 0.0 || len2 == 0.0 {
++        lo
++    } else {
++        (-a.xy().dot(v.xy()) / len2).clamp(lo, hi)
++    };
++    consider(a + v * t);
++}
+diff --git a/crates/ui-egui/src/spacemouse/orbit/scene/shading.rs b/crates/ui-egui/src/spacemouse/orbit/scene/shading.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c37e42c3d2ef9a8e5111138206995d3b2ca3a748
+--- /dev/null
++++ b/crates/ui-egui/src/spacemouse/orbit/scene/shading.rs
+@@ -0,0 +1,74 @@
++//! The shared software renderer owns clipping and depth. Keep one texture across
++//! repaints, limiting work while the user moves and refining it on release.
++use super::{Camera, Surface};
++use cadcraft_geom::Vec3;
++use craft_raster3d as raster;
++use egui::{Color32, ColorImage, Painter, Rect, TextureHandle, TextureOptions};
++
++pub(super) struct Frame {
++    camera: Camera,
++    texture: TextureHandle,
++}
++
++pub(super) fn draw(cache: &mut Option<Frame>, faces: &[Surface], painter: &Painter, rect: Rect, cam: Camera, moving: bool) {
++    let max_side = if moving { 640.0 } else { 1600.0 };
++    let scale = painter.ctx().pixels_per_point().min(max_side / rect.width().max(rect.height()));
++    let size = [rect.width(), rect.height()].map(|d| (d * scale).round().max(1.0) as usize);
++    if cache.as_ref().is_none_or(|f| f.camera != cam || f.texture.size() != size) {
++        let Some(image) = render(faces, cam, size) else {
++            // A drawing outside the rasterizer's range is still inspectable in wireframe.
++            for &Surface(points, color) in faces {
++                let [a, b, c] = points.map(|p| cam.screen(rect, p));
++                if a.is_finite() && b.is_finite() && c.is_finite() {
++                    painter.add(egui::Shape::closed_line(vec![a, b, c], (1.0, color)));
++                }
++            }
++            return;
++        };
++        if let Some(frame) = cache {
++            frame.camera = cam;
++            frame.texture.set(image, TextureOptions::LINEAR);
++        } else {
++            let texture = painter.ctx().load_texture("orbit", image, TextureOptions::LINEAR);
++            *cache = Some(Frame { camera: cam, texture });
++        }
++    }
++    if let Some(frame) = cache {
++        let uv = Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
++        painter.image(frame.texture.id(), rect, uv, Color32::WHITE);
++    }
++}
++
++fn render(faces: &[Surface], cam: Camera, [width, height]: [usize; 2]) -> Option<ColorImage> {
++    let mut scene = raster::Scene { width: width as u32, height: height as u32, linear_io: true, ..Default::default() };
++    let limits = raster::Limits::default();
++    limits.check_geometry(faces.len() as u64, faces.len() as u64 * 3).ok()?;
++    for &Surface(points, color) in faces {
++        // Subtract the view origin in f64 before narrowing survey coordinates.
++        let p = points.map(|p| cam.local(p) * cam.height.recip());
++        let mut n = (p[1] - p[0]).cross(p[2] - p[0]).normalized();
++        if n.z < 0.0 {
++            n = -n;
++        }
++        let brightness = 0.43 + 0.54 * n.dot(Vec3::new(-0.38, 0.56, 0.73)).max(0.0) as f32;
++        let [r, g, b] = [color.r(), color.g(), color.b()].map(|v| brightness * (0.22 + 0.78 * f32::from(v) / 255.0));
++        let material = scene.materials.len() as u32;
++        scene.materials.push(raster::Material { base: [r, g, b, 1.0], double_sided: true, unlit: true, ..Default::default() });
++        for v in p {
++            let pos = [v.x as f32, v.y as f32, v.z as f32];
++            scene.indices.push(scene.vertices.len() as u32);
++            scene.vertices.push(raster::Vertex { pos, material, ..Default::default() });
++        }
++    }
++    scene.opaque_count = scene.indices.len() as u32;
++    raster::Camera { eye: [0.0, 0.0, 1.0], target: [0.0; 3], up: [0.0, 1.0, 0.0], projection: raster::Projection::Orthographic { height: 1.0 } }
++        .apply(&mut scene)
++        .ok()?;
++    let rendered = raster::try_render(&scene, &limits).ok()?;
++    let pixels = rendered
++        .color
++        .into_iter()
++        .map(|[r, g, b, a]| if a == 0.0 { Color32::TRANSPARENT } else { Color32::from_rgb((r * 255.0) as u8, (g * 255.0) as u8, (b * 255.0) as u8) })
++        .collect();
++    Some(ColorImage::new([width, height], pixels))
++}
+diff --git a/crates/ui-egui/src/spacemouse/orbit/tests.rs b/crates/ui-egui/src/spacemouse/orbit/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..937019d9777d63a81abc15c28b54ae6b9f9d5975
+--- /dev/null
++++ b/crates/ui-egui/src/spacemouse/orbit/tests.rs
+@@ -0,0 +1,92 @@
++use super::*;
++use cadcraft_engine::Session;
++use serde_json::json;
++
++fn camera() -> Camera {
++    Camera { center: Vec3::ZERO, right: Vec3::new(1.0, 0.0, 0.0), up: Vec3::new(0.0, 1.0, 0.0), height: 10.0 }
++}
++
++#[test]
++fn rotation_holds_an_off_axis_pivot_and_keeps_orthogonal_axes() {
++    let mut cam = camera();
++    let pivot = Vec3::new(-1.4, 2.1, -9.0);
++    let initial = cam.local(pivot);
++    for _ in 0..350 {
++        cam.turn(pivot, Vec3::new(-0.051, 0.024, 0.009));
++    }
++    assert!((cam.local(pivot) - initial).len() < 1e-9);
++    assert!(cam.right.dot(cam.up).abs() < 1e-10);
++    assert!((cam.right.cross(cam.up).len() - 1.0).abs() < 1e-10);
++}
++
++#[test]
++fn a_gesture_locks_the_pivot_until_release_and_rotation_can_be_disabled() {
++    let mut scene = Scene::default();
++    scene.edge(Vec3::new(-30.0, 0.0, 1.0), Vec3::new(30.0, 0.0, 1.0), Color32::WHITE, false);
++    let mut preview = Preview { identity: (1, 0, 0), camera: camera(), scene, pivot: None, active: false, turning: false };
++    let settings = Settings::default();
++    preview.step(&settings, 1.0, [0.2, 0.0], 1.0, Vec3::ZERO);
++    let first = preview.pivot;
++    preview.step(&settings, 1.0, [0.1, 0.0], 1.0, Vec3::new(0.2, 0.0, 0.0));
++    assert_eq!(preview.pivot, first);
++    assert!(preview.turning);
++    preview.release();
++    let up = preview.camera.up;
++    let locked = Settings { rotation: false, ..settings };
++    preview.step(&locked, 1.0, [0.0; 2], 1.25, Vec3::new(0.2, 0.0, 0.0));
++    assert_ne!(preview.pivot, first);
++    assert!(!preview.turning);
++    assert_eq!(preview.camera.up, up);
++    assert!(preview.camera.height < camera().height);
++}
++
++#[test]
++fn detail_prefers_the_front_surface_to_a_line_and_selection_takes_precedence() {
++    let mut scene = Scene::default();
++    let color = Color32::WHITE;
++    scene.edge(Vec3::new(-9.0, 0.0, -2.0), Vec3::new(9.0, 0.0, -2.0), color, false);
++    scene.triangle([Vec3::new(-8.0, -7.0, 3.0), Vec3::new(8.0, -7.0, 3.0), Vec3::new(0.0, 8.0, 3.0)], color, false);
++    let mut cam = camera();
++    assert_eq!(scene.pick(cam, 1.0), Some(Vec3::new(0.0, 0.0, 3.0)));
++    cam.height = 15.0;
++    // The inner 80% of the drawing now fits. Orbit around the entire part.
++    assert_eq!(scene.pick(cam, 1.0), Some(Vec3::new(0.0, 0.5, 0.5)));
++    let bolt = Vec3::new(4.0, 5.0, 1.0);
++    scene.edge(bolt, bolt, color, true);
++    assert_eq!(scene.pick(cam, 1.0), Some(bolt));
++}
++
++#[test]
++fn typed_orbit_preserves_drafting_state_and_cannot_follow_a_different_document() {
++    let mut app = CadApp::new(Session::new(), crate::Services::default());
++    app.ui.start_tab = false;
++    app.canvas.list = Some(Default::default());
++    app.session.viewport_px = (800.0, 600.0);
++    let view = app.session.state().expect("drawing").view();
++    let nav = json!({"pan":[0.1, -0.1],"zoom":1.5,"turn":[15,20,-30]});
++    app.cmdline("3DORBIT");
++    assert!(current(&app));
++    let moved = app.run("ui.spacemouse.navigate", nav).expect("navigate");
++    assert_eq!(moved["turning"], true);
++    assert!(app.run("ui.spacemouse.navigate", json!({"pan":[0,0],"zoom":1,"turn":[0,91,0]})).is_err());
++    app.cmdline("ORBIT");
++    assert!(!current(&app));
++    let after = app.session.state().expect("drawing").view();
++    assert_eq!((after.center, after.height, after.twist), (view.center, view.height, view.twist));
++    app.cmdline("3DO");
++    assert!(current(&app));
++    app.session.new_drawing(false);
++    assert!(!current(&app));
++}
++
++#[test]
++fn orbit_settings_persist_and_invalid_speed_does_not_replace_them() {
++    let mut state = super::super::State::default();
++    state.load_settings(&json!({"autoCenter":false,"turnSpeed":1.7,"scrollPanels":false,"showOrbitPoint":false})).expect("settings");
++    let saved = serde_json::to_value(&state.settings).expect("save");
++    let mut restored = super::super::State::default();
++    restored.load_prefs(&saved);
++    assert!(!restored.settings.auto_center && !restored.settings.scroll_panels && !restored.settings.show_orbit_point);
++    assert!(restored.load_settings(&json!({"turnSpeed":-1})).is_err());
++    assert_eq!(restored.settings, state.settings);
++}
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+index c28775924e51e08ca01a06aa79289a02dd5ea239..e8caae6509f797cac20df4dfbed43c50fd39ff9e 100644
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -130,6 +130,18 @@ pub struct Tokens {
+ }
+
+ impl Tokens {
++    /// The orbit marker has a dark rim over bright faces.
++    pub const ORBIT_POINT: Color32 = Color32::from_rgb(26, 227, 204);
++
++    /// Opaque orientation labels stay legible over both model backgrounds.
++    pub fn orbit_axes(&self) -> [Color32; 3] {
++        if luminance(self.canvas) < 0.5 {
++            [self.compare_other, self.compare_this, self.selection]
++        } else {
++            [Color32::from_rgb(162, 31, 37), Color32::from_rgb(22, 102, 45), Color32::from_rgb(24, 82, 164)]
++        }
++    }
++
+     pub const DARK: Tokens = Tokens {
+         chrome: Color32::from_rgb(0x3b, 0x44, 0x53),
+         chrome_dark: Color32::from_rgb(0x31, 0x38, 0x44),
+diff --git a/docs/control-protocol.md b/docs/control-protocol.md
+index 92be0841dc0f00850f0f86536b370d794250c3d7..3c326079eb43370b360eb96aa124a9785620c39e 100644
+--- a/docs/control-protocol.md
++++ b/docs/control-protocol.md
+@@ -331,6 +331,47 @@ returned by the control channel retain their English source text. See [localizat
+
+ ## 3D mouse
+
++On Windows, the shared reader detects supported HID controllers and reads all six axes.
++Use **Calibrate** with the cap released to measure the resting position for this connection.
++Leave 3DxWare running if installed.
++
++On Linux, start CADCraft with `spacenavd` running for six-axis navigation. If the
++service is unavailable at startup, CADCraft uses its existing raw HID reader for
++2D pan and zoom. On macOS, the desktop app registers with the installed 3Dconnexion
++driver. Use a per-app profile that sends all six axes as 3D mouse actions.
++
++With the shared reader, sliding and lifting pan the drawing,
++pulling zooms in, and rotation stays locked in plan view. The driver input
++uses the same sensitivity settings in both views. At full deflection, the default
++pan rate is 4.375 view heights per second and the default exponential zoom rate is 5.04
++per second. Rotation and scrolling use independent rates. With panel scrolling enabled,
++hovering a palette or dialog directs horizontal and vertical movement there. Scrolling
++starts at the same 1% deflection as panning. Turning off
++panel scrolling keeps ordinary palette hover from redirecting the cap. Modal windows
++always block canvas navigation.
++
++In a model space drawing, run `3DORBIT` (`3DO` or `ORBIT`) in the window to inspect
++the model with rotation enabled. With a regular mouse, hold Shift and drag the middle
++button in the preview to rotate. Middle drag pans, the wheel zooms and a middle double
++click fits. Press Escape or run the command again to restore the original drafting view.
++The preview uses orthographic projection. It preserves depth for model-space lines, points,
++3D polylines, 3D faces and polyface meshes. Other drawing content uses the plan display
++list where available. Blocks remain flattened and image outlines stand in for images.
++This viewing command does not add solid modeling or change the headless engine.
++
++A selection supplies the orbit center. Otherwise the whole model supplies it when the
++inner 80% of its bounds fits. At closer range the frontmost geometry in the central
++tenth of the view width supplies it. Empty space keeps the previous center, falling
++back to the view center. A teal marker shows the pivot while turning. The pivot stays
++fixed until the gesture ends. Turning off automatic centering uses the view center.
++
++The `orbit` field in the `ui.spacemouse` response is null in plan view. During inspection
++it describes camera axes, center, height, pivot and turning state. The UI command
++`ui.spacemouse.navigate` takes a fractional `pan` pair and a positive `zoom` factor.
++An optional `turn` triple gives object rotation about camera right, up and toward the
++viewer in degrees (up to 90 per axis per step). Only the preview applies rotation.
++Send `{"pan":[0,0],"zoom":1}` to release a simulated gesture.
++
+ The 3D Mouse settings (Tools ▸ 3D Mouse…) are read and changed with the UI command `ui.spacemouse`,
+ through `engine.execute`. Without parameters it opens the dialog; either way it replies with the
+ settings, the device `status`, `device` and `detail`, and `highestButton` (the highest button number
+@@ -340,6 +381,8 @@ the device has reported this session, 0 before any press).
+ {"id":1,"method":"engine.execute","params":{"command":"ui.spacemouse","params":{"settings":{
+   "enabled": true, "panSpeed": 0.8, "zoomSpeed": 1.6, "reverseZoom": false,
+   "invertPanX": false, "invertPanY": false,
++  "rotation": true, "turnSpeed": 1.0, "autoCenter": true,
++  "showOrbitPoint": true, "scrollPanels": true,
+   "buttons": {
+     "1": {"command": "zoom", "params": {"mode": "extents"}},
+     "2": {"command": "ui.spacemouse.calibrate"},
+@@ -369,7 +412,8 @@ could navigate (window focused, no dialog or popup open, a drawing shown, not on
+ exception is a button bound to `ui.spacemouse.calibrate`, which skips that whole check: it also works
+ while a dialog is open, the window is unfocused, the start tab is showing or `enabled` is off. When
+ several buttons are pressed together, a press does nothing once an earlier one has opened an
+-unsaved-changes prompt or a dialog, calibrate excepted. The Calibrate button of the dialog and the `ui.spacemouse.calibrate` command do not depend on the table,
+-so clearing every binding never removes recalibration.
++unsaved-changes prompt or a dialog, calibrate excepted. The dialog keeps a Calibrate button
++even after every binding is cleared. On macOS and Linux, the shared reader’s `ui.spacemouse.calibrate`
++directs the user to SpaceNav on Linux or 3Dconnexion Settings on macOS.
+
+ Settings other than the defaults are saved with the interface preferences.
+diff --git a/docs/gaps.md b/docs/gaps.md
+index 37c2da58fcd4b72544c5f617c3cf7999dec34458..e3389e22718eff448c94e4699dab1a329fbc1a6f 100644
+--- a/docs/gaps.md
++++ b/docs/gaps.md
+@@ -45,7 +45,7 @@ do them first.
+ | F21 | MLINE, REGION and HELIX are objects since #510, with gaps: MLEDIT tees trim square; UNION/SUBTRACT/INTERSECT only combine regions whose boundaries don't meet; regions are saved as closed polylines (no ACIS data) | `draw2/mline.rs`, `inquiry/regions.rs`, `dxf_region.rs` | Low | 6–10 |
+ | F22 | Inquiry leftovers (COUNT across spaces and nested blocks, the QuickCalc palette and COMPARE landed, #563; MASSPROP on regions, #510): COMPARE compares the tab shown, not every layout at once (COMPAREEXPORT, the comparison as a new drawing, landed); COMPAREEXPORT puts the two sets of objects in model-space groups, where AutoCAD puts them in blocks; QuickCalc keeps its history and variables for the session only | `file/compare.rs`, `palettes/quickcalc.rs` | Low | 3–5 |
+ | F23 | No Sheet Set Manager, eTransmit, Share, Traces, Markup Import, Activity Insights | menu items uncovered | Low-medium (team workflows) | 40–70 |
+-| F24 | No 3D: 3D views (the UCS command, named UCSs and the UCS icon work in the drawing plane since #3310), orbit, solids, surfaces, meshes, sections, visual styles, materials, lights, rendering (150 menu items) | [parity-checklist](parity-checklist.md) | Medium (3D users) | 300–450 |
++| F24 | 3D editing beyond the read-only orbit preview, persistent 3D views (the UCS command, named UCSs and the UCS icon work in the drawing plane since #3310), solids, surfaces, meshes, sections, visual styles, materials, lights, rendering (150 menu items) | [parity-checklist](parity-checklist.md) | Medium (3D users) | 300–450 |
+
+ ## UI/UX
+
+@@ -93,7 +93,7 @@ Detail: [hardware-parity.md](hardware-parity.md).
+
+ | # | Gap | Est. |
+ |---|---|---|
+-| H1 | 3Dconnexion SpaceMouse: 2D pan and zoom through raw HID on Windows and Linux landed (#650, Tools ▸ 3D Mouse; PR #983 open); none on macOS or the web, no 3D navigation (needs 3D views), not yet checked on a physical device in #650 | 6–10 + human |
++| H1 | 3D mouse input supports [plan and orbit navigation](control-protocol.md#3d-mouse) through HID on Windows, 3DxWare on macOS and SpaceNav on Linux. The Linux raw HID fallback supports 2D pan and zoom (#650). The web lacks device input | 6–10 + human |
+ | H2 | Multi-monitor: floating palettes on other screens, per-monitor DPI (the Windows 11 DPI fix is in open PR #668, which replaced the closed PR #110). Palettes float as their own OS windows since the move to the shared UI framework (#3449), which records no check on a second screen | 4–6 |
+ | H3 | **[alpha blocker]** System printers (PC3 devices) beyond PDF, PNG and SVG plotter devices (CUPS printing on macOS and Linux is open PR #755) | 6–10 |
+ | H4 | Pen tablets / digitizer (TABLET) | 3–5 + human |
+diff --git a/docs/hardware-parity.md b/docs/hardware-parity.md
+index e06be500becca81a49a4f0a377062d6fffb59a42..627b8c792bd6ccb172ecd4e1fca8d5c8fdfe0681 100644
+--- a/docs/hardware-parity.md
++++ b/docs/hardware-parity.md
+@@ -6,7 +6,8 @@ The hardware AutoCAD uses and how CADCraft compares, per platform. Work items:
+ [gaps.md](gaps.md#hardware).
+
+ **Headline (estimated): hardware ≈ 45%.** 2D GPU drawing, HiDPI and trackpads are covered on
+-every platform. Missing: 3D navigation with a 3D mouse (2D pan and zoom landed on Windows and Linux, #650), tablets/digitizers, GPU-accelerated 3D (there is no 3D), and
++every platform. The macOS desktop app supports six-axis inspection. Gaps include
++tablets/digitizers, GPU-accelerated 3D editing and
+ any deliberate multi-monitor handling. Remaining: **≈ 15–25 Opus 5.5 hours**, plus a human with
+ the devices to test 3D mice and tablets.
+
+@@ -25,7 +26,7 @@ requirements and graphics-performance documentation. Nothing was benchmarked in
+ | Trackpad pan, pinch zoom | yes (Mac) | yes, with trackpad vs wheel detection (#58) | wheel only (precision touchpad untested) | wheel; delay reported on Linux Mint (#25) | browser events |
+ | Magic Mouse | yes | treated as a trackpad | — | — | — |
+ | Wheel mouse, middle-button pan | yes | yes | yes | yes | yes |
+-| 3D mouse (3Dconnexion SpaceMouse) | yes | **no** | 2D pan and zoom through raw HID (#650, Tools ▸ 3D Mouse); not checked on a physical device in the PR | same (hidapi, udev) | no |
++| 3D mouse (3Dconnexion SpaceMouse) | yes | [Plan pan/zoom, six-axis orbit preview and panel scrolling](control-protocol.md#3d-mouse) through 3DxWare | Plan navigation, six-axis orbit and panel scrolling through HID (Tools ▸ 3D Mouse) | Linux supports plan, orbit and scrolling with SpaceNav, with raw HID fallback for 2D | no |
+ | Pen tablet / digitizer (TABLET command, calibration) | yes (Windows) | **no** | **no** | **no** | no |
+ | Screen magnifier following the cursor | yes | — | breaks (#39 is open; the option to keep the system cursor over the drawing area landed, #187) | — | — |
+ | Plotters and printers (PC3 devices, system printers) | yes | **no** system printers: PDF, PNG and SVG plotter devices only (#564); the Plot dialog writes the file (#160); CUPS printing is open PR #755 | same | same | PDF bytes shown instead of a download (#134) |

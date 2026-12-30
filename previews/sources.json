@@ -1,0 +1,38 @@
+{
+  "library": "dc1fd33d99cb367c3c89227ac594774bc797ebf4",
+  "apps": {
+    "vectorcraft": {
+      "base": "303ed5396189cfb26ab5f8073b428a0eb3e0b949",
+      "tree": "a5c773cd6775641f4c9edb576d7aa3545571f7de",
+      "fonts": "16bbfc3d451fad51971ca3f2a28c1e69e279b67c",
+      "patch_sha256": "8bdb25c14180c19a36f5da956d2eeca139cdb74a73539f1c98f7c66d3d3489b1"
+    },
+    "photocraft": {
+      "base": "dd26bb63904d449da986489be00fd805a901b842",
+      "tree": "6a067b0ddbab406964bb69fdeb31c8694544fdaa",
+      "fonts": "cc9269cd8d8258785dac603fba3122e5d2556795",
+      "patch_sha256": "4c1cf18bfc18b62c43eb72400f09dd6af0def0ff2e6fff84a0577202bd3ac42e",
+      "translations": "3cce58e1cf01573ef18ab2d80680fa1678045cbb"
+    },
+    "materialcraft": {
+      "base": "29729439b0f7a36e7d367449c1f80b66ed5268db",
+      "tree": "329fefd8b008803be3291fa19bc30a6f5f3b71a6",
+      "fonts": "c1db6d1a8ed772191241c3d185e2104be84d8691",
+      "patch_sha256": "c7590088ecb17bb22eacb0296c9ed4498055c9fcf74f29156af72b71be36a456"
+    },
+    "texturecraft": {
+      "base": "b9d93a47dbfa95af802b4e07023566c6f231a714",
+      "tree": "c8c97182b62b40556be21bb7d7162b0beb97f735",
+      "fonts": "aced4137c022f1f587624d48e81ec77e1914a9cc",
+      "patch_sha256": "db0b857bc6bb26303ed7be907bcb9330b411d67a62158fdb7104c7ef0031c07e",
+      "translations": "3cb11a36a58c5eabfd3a768448b55fdf086885bf"
+    },
+    "cadcraft": {
+      "base": "7db6e1cccb304e5ac1a02d7d9654bbc023434d61",
+      "tree": "bd96308ca8fd9972cf7132c94d044c7a3fada02e",
+      "fonts": "c1db6d1a8ed772191241c3d185e2104be84d8691",
+      "patch_sha256": "faf95cc7a78caa0e35bd2061be4123532c1640dc07f8fbb4a7689bfd5f0dc760",
+      "translations": "9fa32aecf2759cd61bb216a958df68da619798f3"
+    }
+  }
+}

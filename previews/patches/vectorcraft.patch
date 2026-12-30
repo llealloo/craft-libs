@@ -1,0 +1,2557 @@
+diff --git a/ATTRIBUTION.md b/ATTRIBUTION.md
+index 8218587d92072fca7d25858cb7069990d15e67b5..cab74a356c1f16591136836ade7f2924b11c87f2 100644
+--- a/ATTRIBUTION.md
++++ b/ATTRIBUTION.md
+@@ -28,3 +28,15 @@ The macOS builds use [objc2-quick-look-thumbnailing](https://crates.io/crates/ob
+ [objc2-quick-look-ui](https://crates.io/crates/objc2-quick-look-ui) and
+ [objc2-uniform-type-identifiers](https://crates.io/crates/objc2-uniform-type-identifiers)
+ under Zlib OR Apache-2.0 OR MIT.
++
++## macOS 3D mouse support
++
++The macOS desktop app uses [libloading 0.8.9](https://github.com/nagisa/rust_libloading/tree/f4ec9e702de2d0778bccff8525dc44e4cacac2d1) to load the optional driver framework.
++Copyright © 2015, Simonas Kazlauskas. The ISC license and copyright notice are in [NOTICE](NOTICE).
++
++## Windows 3D mouse support
++
++The shared 3D mouse reader uses [hidapi 2.6.7](https://crates.io/crates/hidapi/2.6.7)
++with the `windows-native` feature (MIT). Copyright 2017 The hidapi-rs Developers.
++The optional driver connection uses [WinSafe 0.0.29](https://crates.io/crates/winsafe/0.0.29) (MIT).
++The license and copyright notices are in [NOTICE](NOTICE).
+diff --git a/Cargo.lock b/Cargo.lock
+index 10a55abe8873d102a07df6f47f390d1c5c282456..d364283059104f4fbeda50713f26190fbd047a4a 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -310,7 +310,7 @@ dependencies = [
+  "objc2-foundation 0.3.2",
+  "parking_lot",
+  "percent-encoding",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+  "wl-clipboard-rs",
+  "x11rb",
+ ]
+@@ -1199,7 +1199,6 @@ dependencies = [
+ [[package]]
+ name = "craft"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-agent",
+  "craft-artcraft-ui",
+@@ -1251,7 +1250,6 @@ dependencies = [
+ [[package]]
+ name = "craft-affinity"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-media",
+  "craft-png",
+@@ -1264,7 +1262,6 @@ dependencies = [
+ [[package]]
+ name = "craft-agent"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.23.1",
+  "craft-control-protocol",
+@@ -1294,10 +1291,10 @@ dependencies = [
+ [[package]]
+ name = "craft-appkit"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "block2 0.6.2",
+  "libc",
++ "libloading",
+  "objc2 0.6.5",
+  "objc2-app-kit 0.3.2",
+  "objc2-core-foundation",
+@@ -1310,7 +1307,6 @@ dependencies = [
+ [[package]]
+ name = "craft-artcraft-ui"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-i18n",
+@@ -1323,7 +1319,6 @@ dependencies = [
+ [[package]]
+ name = "craft-atomic"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-owner-only",
+  "craft-win32",
+@@ -1335,7 +1330,6 @@ dependencies = [
+ [[package]]
+ name = "craft-audio"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-keymap",
+@@ -1350,7 +1344,6 @@ dependencies = [
+ [[package]]
+ name = "craft-automation"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.23.1",
+  "craft-atomic",
+@@ -1377,7 +1370,6 @@ dependencies = [
+ [[package]]
+ name = "craft-behavior"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "accesskit",
+  "bitflags 2.13.2",
+@@ -1396,7 +1388,6 @@ dependencies = [
+ [[package]]
+ name = "craft-browse"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-docpath",
+@@ -1415,7 +1406,6 @@ dependencies = [
+ [[package]]
+ name = "craft-cdr"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-codepage",
+  "crc32fast",
+@@ -1426,12 +1416,10 @@ dependencies = [
+ [[package]]
+ name = "craft-cfb"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-cloud-ui"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "egui",
+ ]
+@@ -1439,7 +1427,6 @@ dependencies = [
+ [[package]]
+ name = "craft-cms"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "md-5 0.10.6",
+  "rayon",
+@@ -1448,12 +1435,10 @@ dependencies = [
+ [[package]]
+ name = "craft-codepage"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-color"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+ ]
+@@ -1461,7 +1446,6 @@ dependencies = [
+ [[package]]
+ name = "craft-color-transform"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-cms",
+  "craft-color",
+@@ -1471,7 +1455,6 @@ dependencies = [
+ [[package]]
+ name = "craft-color-ui"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-cms",
+@@ -1491,7 +1474,6 @@ dependencies = [
+ [[package]]
+ name = "craft-control"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-ai-agents",
+  "craft-atomic",
+@@ -1508,7 +1490,6 @@ dependencies = [
+ [[package]]
+ name = "craft-control-protocol"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-jsonrpc",
+  "craft-win32",
+@@ -1520,7 +1501,6 @@ dependencies = [
+ [[package]]
+ name = "craft-crop-geom"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+ ]
+@@ -1528,7 +1508,6 @@ dependencies = [
+ [[package]]
+ name = "craft-cutout"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "rayon",
+ ]
+@@ -1536,7 +1515,6 @@ dependencies = [
+ [[package]]
+ name = "craft-dds"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "rayon",
+ ]
+@@ -1544,7 +1522,6 @@ dependencies = [
+ [[package]]
+ name = "craft-develop-model"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-crop-geom",
+  "craft-metadata",
+@@ -1556,7 +1533,6 @@ dependencies = [
+ [[package]]
+ name = "craft-dialogs"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "block2 0.6.2",
+  "craft-appkit",
+@@ -1584,7 +1560,6 @@ dependencies = [
+ [[package]]
+ name = "craft-doc"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "blake3",
+  "craft-ecproj-format",
+@@ -1601,7 +1576,6 @@ dependencies = [
+ [[package]]
+ name = "craft-docpath"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+ ]
+@@ -1609,7 +1583,6 @@ dependencies = [
+ [[package]]
+ name = "craft-document-bundle"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-zip",
+  "serde",
+@@ -1621,7 +1594,6 @@ dependencies = [
+ [[package]]
+ name = "craft-draw"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-color-ui",
+@@ -1640,7 +1612,6 @@ dependencies = [
+ [[package]]
+ name = "craft-dwg"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "acadrust",
+  "craft-dxf",
+@@ -1651,7 +1622,6 @@ dependencies = [
+ [[package]]
+ name = "craft-dxf"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-codepage",
+  "encoding_rs",
+@@ -1663,7 +1633,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ecproj-format"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+  "serde_json",
+@@ -1673,12 +1642,10 @@ dependencies = [
+ [[package]]
+ name = "craft-eps"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-flags"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-atomic",
+  "dirs",
+@@ -1689,7 +1656,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-catalog"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-appkit",
+  "craft-atomic",
+@@ -1718,7 +1684,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-cff2"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "write-fonts 0.55.0",
+ ]
+@@ -1726,7 +1691,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-cmap"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "skrifa 0.47.0",
+  "thiserror 2.0.21",
+@@ -1735,7 +1699,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-color"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "write-fonts 0.55.0",
+ ]
+@@ -1743,12 +1706,10 @@ dependencies = [
+ [[package]]
+ name = "craft-font-features"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-font-info"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-font-cmap",
+  "icu_locale_core",
+@@ -1758,7 +1719,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-instructions"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-skrifa",
+  "skrifa 0.47.0",
+@@ -1767,7 +1727,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-manager"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-font-catalog",
+@@ -1792,7 +1751,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-marks"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-font-catalog",
+  "craft-settings",
+@@ -1804,7 +1762,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-metrics"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+  "thiserror 2.0.21",
+@@ -1813,7 +1770,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-os-fontconfig"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "yeslogic-fontconfig-sys",
+ ]
+@@ -1821,7 +1777,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-os-windows"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "windows",
+  "windows-registry",
+@@ -1831,7 +1786,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-source"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "caseless",
+  "craft-plist",
+@@ -1843,7 +1797,6 @@ dependencies = [
+ [[package]]
+ name = "craft-font-store"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.22.1",
+  "brotli-decompressor 5.0.3",
+@@ -1877,7 +1830,6 @@ dependencies = [
+ [[package]]
+ name = "craft-fonts-build"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "flate2",
+ ]
+@@ -1885,7 +1837,6 @@ dependencies = [
+ [[package]]
+ name = "craft-geom"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "kurbo",
+  "serde",
+@@ -1894,7 +1845,6 @@ dependencies = [
+ [[package]]
+ name = "craft-gif"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "gif",
+ ]
+@@ -1902,7 +1852,6 @@ dependencies = [
+ [[package]]
+ name = "craft-gzip"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "flate2",
+  "thiserror 2.0.21",
+@@ -1911,7 +1860,6 @@ dependencies = [
+ [[package]]
+ name = "craft-host"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "bitflags 2.13.2",
+  "craft-i18n",
+@@ -1925,12 +1873,10 @@ dependencies = [
+ [[package]]
+ name = "craft-html"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-http-log"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "log",
+ ]
+@@ -1938,12 +1884,10 @@ dependencies = [
+ [[package]]
+ name = "craft-http-url"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-i18n"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "brotli 9.1.3",
+  "brotli-decompressor 6.3.2",
+@@ -1976,7 +1920,6 @@ dependencies = [
+ [[package]]
+ name = "craft-image-codecs"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "bytemuck",
+  "craft-color",
+@@ -2010,7 +1953,6 @@ dependencies = [
+ [[package]]
+ name = "craft-imaging"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-color",
+@@ -2031,7 +1973,6 @@ dependencies = [
+ [[package]]
+ name = "craft-jpeg"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "thiserror 2.0.21",
+ ]
+@@ -2039,7 +1980,6 @@ dependencies = [
+ [[package]]
+ name = "craft-jsonrpc"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde_json",
+ ]
+@@ -2047,7 +1987,6 @@ dependencies = [
+ [[package]]
+ name = "craft-jxl"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "brotli-decompressor 5.0.3",
+  "craft-color",
+@@ -2060,7 +1999,6 @@ dependencies = [
+ [[package]]
+ name = "craft-keymap"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-host",
+  "craft-i18n",
+@@ -2075,7 +2013,6 @@ dependencies = [
+ [[package]]
+ name = "craft-layers"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-i18n",
+@@ -2089,7 +2026,6 @@ dependencies = [
+ [[package]]
+ name = "craft-material-source"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-http-url",
+  "form_urlencoded",
+@@ -2102,7 +2038,6 @@ dependencies = [
+ [[package]]
+ name = "craft-materialx"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-xml",
+  "thiserror 2.0.21",
+@@ -2111,7 +2046,6 @@ dependencies = [
+ [[package]]
+ name = "craft-mcp"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-jsonrpc",
+  "serde_json",
+@@ -2120,7 +2054,6 @@ dependencies = [
+ [[package]]
+ name = "craft-media"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "libc",
+ ]
+@@ -2128,7 +2061,6 @@ dependencies = [
+ [[package]]
+ name = "craft-memory"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "sysinfo",
+  "winsafe",
+@@ -2137,7 +2069,6 @@ dependencies = [
+ [[package]]
+ name = "craft-menu"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2156,7 +2087,6 @@ dependencies = [
+ [[package]]
+ name = "craft-mesh"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde_json",
+ ]
+@@ -2164,7 +2094,6 @@ dependencies = [
+ [[package]]
+ name = "craft-mesh-ops"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "glam 0.30.10",
+  "mikktspace",
+@@ -2177,7 +2106,6 @@ dependencies = [
+ [[package]]
+ name = "craft-metadata"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "brotli-decompressor 6.3.2",
+  "craft-tiff",
+@@ -2190,7 +2118,6 @@ dependencies = [
+ [[package]]
+ name = "craft-metafile"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-geom",
+  "craft-jpeg",
+@@ -2208,7 +2135,6 @@ dependencies = [
+ [[package]]
+ name = "craft-mime"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-codepage",
+  "encoding_rs",
+@@ -2218,20 +2144,29 @@ dependencies = [
+ [[package]]
+ name = "craft-naming"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+ ]
+
++[[package]]
++name = "craft-ndof"
++version = "0.1.0"
++dependencies = [
++ "craft-appkit",
++ "egui",
++ "hidapi",
++ "log",
++ "rustix 1.1.6",
++ "winsafe",
++]
++
+ [[package]]
+ name = "craft-nest"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-nightly"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "uds_windows",
+  "winsafe",
+@@ -2240,7 +2175,6 @@ dependencies = [
+ [[package]]
+ name = "craft-objects"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-document-bundle",
+  "craft-geom",
+@@ -2252,7 +2186,6 @@ dependencies = [
+ [[package]]
+ name = "craft-owner-only"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-win32",
+  "exacl",
+@@ -2262,7 +2195,6 @@ dependencies = [
+ [[package]]
+ name = "craft-pages"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-keymap",
+@@ -2278,7 +2210,6 @@ dependencies = [
+ [[package]]
+ name = "craft-pathops"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-geom",
+  "kurbo",
+@@ -2289,7 +2220,6 @@ dependencies = [
+ [[package]]
+ name = "craft-pbr"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-materialx",
+  "craft-mesh",
+@@ -2300,7 +2230,6 @@ dependencies = [
+ [[package]]
+ name = "craft-pcraft-format"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "flate2",
+  "serde",
+@@ -2311,7 +2240,6 @@ dependencies = [
+ [[package]]
+ name = "craft-pdf"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "aes 0.9.4",
+  "craft-stream-codecs",
+@@ -2333,7 +2261,6 @@ dependencies = [
+ [[package]]
+ name = "craft-platform"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "arboard",
+  "async-channel",
+@@ -2387,7 +2314,6 @@ dependencies = [
+ [[package]]
+ name = "craft-plist"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "thiserror 2.0.21",
+ ]
+@@ -2395,7 +2321,6 @@ dependencies = [
+ [[package]]
+ name = "craft-plotter"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "kurbo",
+  "thiserror 2.0.21",
+@@ -2404,7 +2329,6 @@ dependencies = [
+ [[package]]
+ name = "craft-plugin-ui"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-i18n",
+  "craft-theme",
+@@ -2416,7 +2340,6 @@ dependencies = [
+ [[package]]
+ name = "craft-png"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "png 0.18.1",
+  "thiserror 2.0.21",
+@@ -2425,7 +2348,6 @@ dependencies = [
+ [[package]]
+ name = "craft-print"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2454,7 +2376,6 @@ dependencies = [
+ [[package]]
+ name = "craft-proof"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "log",
+  "miniz_oxide 0.9.1",
+@@ -2465,7 +2386,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ps"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-eps",
+  "craft-font-instructions",
+@@ -2480,7 +2400,6 @@ dependencies = [
+ [[package]]
+ name = "craft-psd"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "encoding_rs",
+  "flate2",
+@@ -2491,7 +2410,6 @@ dependencies = [
+ [[package]]
+ name = "craft-quit"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "dispatch2",
+  "egui",
+@@ -2504,7 +2422,6 @@ dependencies = [
+ [[package]]
+ name = "craft-raster3d"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "rayon",
+  "thiserror 2.0.21",
+@@ -2513,7 +2430,6 @@ dependencies = [
+ [[package]]
+ name = "craft-review"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.23.1",
+  "craft-behavior",
+@@ -2533,7 +2449,6 @@ dependencies = [
+ [[package]]
+ name = "craft-rtf"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-codepage",
+  "encoding_rs",
+@@ -2542,7 +2457,6 @@ dependencies = [
+ [[package]]
+ name = "craft-settings"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-atomic",
+  "craft-host",
+@@ -2561,7 +2475,6 @@ dependencies = [
+ [[package]]
+ name = "craft-skrifa"
+ version = "0.47.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "bytemuck",
+  "read-fonts 0.44.0",
+@@ -2570,7 +2483,6 @@ dependencies = [
+ [[package]]
+ name = "craft-stream-codecs"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "fax",
+  "hayro-ccitt",
+@@ -2581,7 +2493,6 @@ dependencies = [
+ [[package]]
+ name = "craft-svg"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-geom",
+  "craft-image-codecs",
+@@ -2604,7 +2515,6 @@ dependencies = [
+ [[package]]
+ name = "craft-table"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-keymap",
+@@ -2616,7 +2526,6 @@ dependencies = [
+ [[package]]
+ name = "craft-tablet"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-appkit",
+  "craft-wayland",
+@@ -2635,7 +2544,6 @@ dependencies = [
+ [[package]]
+ name = "craft-testkit"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-geom",
+  "kurbo",
+@@ -2650,7 +2558,6 @@ dependencies = [
+ [[package]]
+ name = "craft-text"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-font-manager",
+@@ -2673,7 +2580,6 @@ dependencies = [
+ [[package]]
+ name = "craft-texture"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "thiserror 2.0.21",
+ ]
+@@ -2681,7 +2587,6 @@ dependencies = [
+ [[package]]
+ name = "craft-theme"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.23.1",
+  "bitflags 2.13.2",
+@@ -2697,7 +2602,6 @@ dependencies = [
+ [[package]]
+ name = "craft-theme-store"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-atomic",
+  "craft-behavior",
+@@ -2717,7 +2621,6 @@ dependencies = [
+ [[package]]
+ name = "craft-tiff"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+  "thiserror 2.0.21",
+@@ -2727,7 +2630,6 @@ dependencies = [
+ [[package]]
+ name = "craft-time"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "serde",
+  "thiserror 2.0.21",
+@@ -2736,7 +2638,6 @@ dependencies = [
+ [[package]]
+ name = "craft-timeline"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2752,12 +2653,10 @@ dependencies = [
+ [[package]]
+ name = "craft-tracked"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "craft-ui"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-cloud-ui",
+  "craft-ui-canvas",
+@@ -2771,7 +2670,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-canvas"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-font-catalog",
+@@ -2789,7 +2687,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-contract"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "accesskit",
+  "craft-behavior",
+@@ -2831,7 +2728,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-macros"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "proc-macro-crate",
+  "proc-macro2",
+@@ -2842,7 +2738,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-panels"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2860,7 +2755,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-patterns"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2883,7 +2777,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-shell"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2907,7 +2800,6 @@ dependencies = [
+ [[package]]
+ name = "craft-ui-widgets"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-behavior",
+  "craft-host",
+@@ -2927,7 +2819,6 @@ dependencies = [
+ [[package]]
+ name = "craft-update"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.22.1",
+  "craft-host",
+@@ -2960,7 +2851,6 @@ dependencies = [
+ [[package]]
+ name = "craft-vectorcraft-format"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "flate2",
+  "serde",
+@@ -2971,7 +2861,6 @@ dependencies = [
+ [[package]]
+ name = "craft-video"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-media",
+  "thiserror 2.0.21",
+@@ -2980,7 +2869,6 @@ dependencies = [
+ [[package]]
+ name = "craft-wayland"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "raw-window-handle",
+  "rustix 1.1.6",
+@@ -2993,7 +2881,6 @@ dependencies = [
+ [[package]]
+ name = "craft-web-api"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "js-sys",
+  "serde_json",
+@@ -3004,7 +2891,6 @@ dependencies = [
+ [[package]]
+ name = "craft-web-host"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-host",
+  "craft-platform",
+@@ -3017,7 +2903,6 @@ dependencies = [
+ [[package]]
+ name = "craft-win32"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "windows-sys 0.61.2",
+  "winsafe",
+@@ -3026,7 +2911,6 @@ dependencies = [
+ [[package]]
+ name = "craft-window"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "craft-appkit",
+  "craft-atomic",
+@@ -3061,7 +2945,6 @@ dependencies = [
+ [[package]]
+ name = "craft-xml"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "quick-xml 0.41.0",
+  "serde",
+@@ -3071,7 +2954,6 @@ dependencies = [
+ [[package]]
+ name = "craft-zip"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "flate2",
+  "miniz_oxide 0.8.9",
+@@ -3266,7 +3148,7 @@ dependencies = [
+  "libc",
+  "option-ext",
+  "redox_users",
+- "windows-sys 0.59.0",
++ "windows-sys 0.101.0",
+ ]
+
+ [[package]]
+@@ -3392,7 +3274,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+ [[package]]
+ name = "ecolor"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "bytemuck",
+  "emath",
+@@ -3426,7 +3308,7 @@ dependencies = [
+ [[package]]
+ name = "eframe"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -3462,7 +3344,7 @@ dependencies = [
+ [[package]]
+ name = "egui"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "accesskit",
+  "ahash",
+@@ -3481,7 +3363,7 @@ dependencies = [
+ [[package]]
+ name = "egui-wgpu"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -3500,7 +3382,7 @@ dependencies = [
+ [[package]]
+ name = "egui-winit"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "accesskit_winit",
+  "arboard",
+@@ -3525,7 +3407,7 @@ dependencies = [
+ [[package]]
+ name = "egui_glow"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "bytemuck",
+  "egui",
+@@ -3538,7 +3420,7 @@ dependencies = [
+ [[package]]
+ name = "egui_kittest"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "dify",
+  "eframe",
+@@ -3564,7 +3446,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+ [[package]]
+ name = "emath"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "bytemuck",
+ ]
+@@ -3625,7 +3507,7 @@ dependencies = [
+ [[package]]
+ name = "epaint"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -3652,7 +3534,7 @@ dependencies = [
+ [[package]]
+ name = "epaint_default_fonts"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=45d00d3c4099ede1ba4ea4c9e4f97f3106422df7#45d00d3c4099ede1ba4ea4c9e4f97f3106422df7"
++source = "git+https://github.com/storytold/egui.git?rev=1934b1694837761c72bc078cf4ea737ff24d76aa#1934b1694837761c72bc078cf4ea737ff24d76aa"
+ dependencies = [
+  "brotli 9.1.3",
+  "brotli-decompressor 6.3.2",
+@@ -3671,7 +3553,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
+ dependencies = [
+  "libc",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+
+ [[package]]
+@@ -4371,7 +4253,6 @@ checksum = "9f4d0e94ddd48749f06bbe4e5389fb9799a0c45bcaf00495042076ef05e3241a"
+ [[package]]
+ name = "hayro-cmap"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "brotli 8.0.4",
+  "hayro-postscript",
+@@ -4380,7 +4261,6 @@ dependencies = [
+ [[package]]
+ name = "hayro-interpret"
+ version = "0.7.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "bitflags 2.13.2",
+  "hayro-cmap",
+@@ -4398,7 +4278,6 @@ dependencies = [
+ [[package]]
+ name = "hayro-jbig2"
+ version = "0.3.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "fearless_simd",
+  "hayro-ccitt",
+@@ -4416,12 +4295,10 @@ dependencies = [
+ [[package]]
+ name = "hayro-postscript"
+ version = "0.1.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+
+ [[package]]
+ name = "hayro-syntax"
+ version = "0.7.2"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "flate2",
+  "hayro-ccitt",
+@@ -4461,6 +4338,19 @@ version = "0.4.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+
++[[package]]
++name = "hidapi"
++version = "2.6.7"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "818c0e1d27887aaf76fe737042e27a66b796a7b099e6d2e1a72d106c2dff3fa6"
++dependencies = [
++ "cc",
++ "cfg-if",
++ "libc",
++ "pkg-config",
++ "windows-sys 0.61.2",
++]
++
+ [[package]]
+ name = "hkdf"
+ version = "0.13.0"
+@@ -5179,7 +5069,6 @@ dependencies = [
+ [[package]]
+ name = "jxl-color"
+ version = "0.11.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "jxl-bitstream",
+  "jxl-coding",
+@@ -5193,7 +5082,6 @@ dependencies = [
+ [[package]]
+ name = "jxl-frame"
+ version = "0.13.3"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "jxl-bitstream",
+  "jxl-coding",
+@@ -5262,7 +5150,6 @@ dependencies = [
+ [[package]]
+ name = "jxl-oxide"
+ version = "0.12.6"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "brotli-decompressor 5.0.3",
+  "jxl-bitstream",
+@@ -5289,7 +5176,6 @@ dependencies = [
+ [[package]]
+ name = "jxl-render"
+ version = "0.12.4"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "bytemuck",
+  "jxl-bitstream",
+@@ -5408,7 +5294,6 @@ dependencies = [
+ [[package]]
+ name = "krilla"
+ version = "0.8.2"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.22.1",
+  "bumpalo",
+@@ -5435,7 +5320,6 @@ dependencies = [
+ [[package]]
+ name = "kurbo"
+ version = "0.13.1"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "arrayvec",
+  "euclid",
+@@ -5565,7 +5449,6 @@ checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
+ [[package]]
+ name = "linesweeper"
+ version = "0.5.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "arrayvec",
+  "kurbo",
+@@ -6710,7 +6593,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7d8fae84b431384b68627d0f9b3b1245fcf9f46f6c0e3dc902e9dce64edd1967"
+ dependencies = [
+  "libc",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+
+ [[package]]
+@@ -7594,7 +7477,7 @@ dependencies = [
+  "errno",
+  "libc",
+  "linux-raw-sys 0.12.1",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+
+ [[package]]
+@@ -7661,7 +7544,7 @@ dependencies = [
+  "security-framework",
+  "security-framework-sys",
+  "webpki-root-certs",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+
+ [[package]]
+@@ -8004,7 +7887,6 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
+ [[package]]
+ name = "simplecss"
+ version = "0.2.2"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "log",
+ ]
+@@ -8028,7 +7910,6 @@ dependencies = [
+ [[package]]
+ name = "skrifa"
+ version = "0.44.0"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "bytemuck",
+  "read-fonts 0.41.0",
+@@ -8402,10 +8283,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
+ dependencies = [
+  "fastrand",
+- "getrandom 0.3.4",
++ "getrandom 0.4.3",
+  "once_cell",
+  "rustix 1.1.6",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+
+ [[package]]
+@@ -8874,7 +8755,6 @@ dependencies = [
+ [[package]]
+ name = "usvg"
+ version = "0.48.1"
+-source = "git+https://github.com/storytold/craft-libs?rev=838cac0abffae9e04fa95be52d84b2756160567e#838cac0abffae9e04fa95be52d84b2756160567e"
+ dependencies = [
+  "base64 0.23.1",
+  "data-url",
+@@ -8942,6 +8822,7 @@ dependencies = [
+  "clipboard-win",
+  "craft",
+  "craft-cdr",
++ "craft-ndof",
+  "craft-nightly",
+  "craft-svg",
+  "eframe",
+@@ -10197,6 +10078,7 @@ dependencies = [
+  "craft-fonts-build",
+  "craft-geom",
+  "craft-image-codecs",
++ "craft-ndof",
+  "craft-pathops",
+  "craft-zip",
+  "egui",
+@@ -11032,7 +10914,7 @@ version = "0.1.11"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+ dependencies = [
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+
+ [[package]]
+@@ -11373,7 +11255,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7d6f32a0ff4a9f6f01231eb2059cc85479330739333e0e58cadf03b6af2cca10"
+ dependencies = [
+  "cfg-if",
+- "windows-sys 0.59.0",
++ "windows-sys 0.61.2",
+ ]
+
+ [[package]]
+diff --git a/Cargo.toml b/Cargo.toml
+index 566c79d04bb2feba6c918cb6a50a8630aecae562..fb4bdfb72dc118a6b27ec144168b8c8067f23a3f 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,92 +10,93 @@ license = "MIT OR Apache-2.0"
+ rust-version = "1.100"
+
+ [workspace.dependencies]
+-craft-cms = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", default-features = false, features = ["interpret", "write"] }
+-craft-docpath = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-proof = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-nest = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", default-features = false }
++craft-ndof = { path = "../craft-libs/crates/ndof" }
++craft-cms = { path = "../craft-libs/crates/cms" }
++craft-pdf = { path = "../craft-libs/crates/pdf", default-features = false, features = ["interpret", "write"] }
++craft-docpath = { version = "0.1.0", path = "../craft-libs/crates/docpath" }
++craft-proof = { path = "../craft-libs/crates/proof" }
++craft-nest = { path = "../craft-libs/crates/nest", default-features = false }
+ # Language packs: the Craft apps' shared font store installs them (#4936).
+-craft-font-store = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-catalog = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-features = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-color = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-metrics = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-cmap = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-info = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-source = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-plist = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-font-cff2 = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-font-store = { path = "../craft-libs/crates/font-store" }
++craft-font-catalog = { path = "../craft-libs/crates/font-catalog" }
++craft-font-features = { path = "../craft-libs/crates/font-features" }
++craft-font-color = { path = "../craft-libs/crates/font-color" }
++craft-font-metrics = { path = "../craft-libs/crates/font-metrics" }
++craft-font-cmap = { path = "../craft-libs/crates/font-cmap" }
++craft-font-info = { path = "../craft-libs/crates/font-info" }
++craft-font-source = { path = "../craft-libs/crates/font-source" }
++craft-plist = { path = "../craft-libs/crates/plist" }
++craft-font-cff2 = { path = "../craft-libs/crates/font-cff2" }
+ # The `.vectorcraft` envelope: its members, version, embedded images and the data after the JSON.
+-craft-vectorcraft-format = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-gzip = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-vectorcraft-format = { path = "../craft-libs/crates/vectorcraft-format" }
++craft-gzip = { path = "../craft-libs/crates/gzip" }
+ # `.pcraft` documents: their manifest, full-size composite, preview, layer pixels and ICC profile.
+-craft-doc = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", features = ["pcraft-pixels"] }
++craft-doc = { path = "../craft-libs/crates/doc", features = ["pcraft-pixels"] }
+ # Native Affinity documents (craft-libs#914).
+-craft-affinity = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-affinity = { path = "../craft-libs/crates/affinity" }
+ # Bounded CDR (v1-v27) and CMX (32-bit) reader (craft-libs#778).
+-craft-cdr = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-cdr = { path = "../craft-libs/crates/cdr" }
+ # SVG parsing, limits, SVGZ and writer (craft-libs#778).
+-craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", features = ["tree"] }
+-craft-mime = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-svg = { path = "../craft-libs/crates/svg", features = ["tree"] }
++craft-mime = { path = "../craft-libs/crates/mime" }
+ # Digits typed in any script in numeric fields (`vectorcraft_doc::units`).
+-craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-i18n = { path = "../craft-libs/crates/i18n" }
+ # EPS container, previews, ASCII85 and DSC comments (craft-libs#778).
+-craft-eps = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-eps = { path = "../craft-libs/crates/eps" }
+ # DXF tags, reader and writer (craft-libs#778, #926, #927).
+-craft-plotter = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-dxf = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-plotter = { path = "../craft-libs/crates/plotter" }
++craft-dxf = { path = "../craft-libs/crates/dxf" }
+ # DWG to DXF bytes, in a child process on desktop builds (acadrust 0.6.6, MPL-2.0, unmodified).
+-craft-dwg = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-dwg = { path = "../craft-libs/crates/dwg" }
+ # The DWG reader and writer craft-dwg uses, at the rev craft-libs pins (its Cargo.toml). Tests only: it writes the
+ # R12, R13 and R14 DWG files that craft-dwg's writer, 2000 and later, does not.
+ acadrust = { git = "https://github.com/storytold/acadrust.git", rev = "468b9d8e317755209020d5d3f2f1c8a76210c47f" }
+ # The memory a program can still take, read as craft-dwg reads it.
+-craft-memory = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-memory = { path = "../craft-libs/crates/memory" }
+ # WMF, EMF and EMF+ reader (craft-libs#778).
+-craft-metafile = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-xml = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-html = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-image-codecs = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-gif = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-tiff = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-ps = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", default-features = false, features = ["read", "write"] }
+-craft-psd = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-stream-codecs = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-jxl = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-cfb = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-codepage = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-rtf = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-metafile = { path = "../craft-libs/crates/metafile" }
++craft-xml = { path = "../craft-libs/crates/xml" }
++craft-html = { path = "../craft-libs/crates/html" }
++craft-image-codecs = { path = "../craft-libs/crates/image-codecs" }
++craft-gif = { path = "../craft-libs/crates/gif" }
++craft-tiff = { path = "../craft-libs/crates/tiff" }
++craft-ps = { path = "../craft-libs/crates/ps", default-features = false, features = ["read", "write"] }
++craft-psd = { path = "../craft-libs/crates/psd" }
++craft-stream-codecs = { path = "../craft-libs/crates/stream-codecs" }
++craft-jxl = { path = "../craft-libs/crates/jxl" }
++craft-cfb = { path = "../craft-libs/crates/cfb" }
++craft-codepage = { path = "../craft-libs/crates/codepage" }
++craft-rtf = { path = "../craft-libs/crates/rtf" }
+ # The metallic-roughness BRDF and environment light the 3D effects' Roughness and Metallic shade with.
+-craft-pbr = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-pbr = { path = "../craft-libs/crates/pbr" }
+ # The CPU rasterizer that draws a 3D effect's Render Settings › Rendered image: depth-buffered triangles, shadow maps.
+-craft-raster3d = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-texture = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-raster3d = { path = "../craft-libs/crates/raster3d" }
++craft-texture = { path = "../craft-libs/crates/texture" }
+ # An image as flat sheets of cut paper: Effect › Artistic › Cutout.
+-craft-cutout = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-materialx = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-material-source = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-mesh-ops = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-mesh = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", default-features = false, features = ["gltf"] }
+-craft-zip = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-cutout = { path = "../craft-libs/crates/cutout" }
++craft-materialx = { path = "../craft-libs/crates/materialx" }
++craft-material-source = { path = "../craft-libs/crates/material-source" }
++craft-mesh-ops = { path = "../craft-libs/crates/mesh-ops" }
++craft-mesh = { path = "../craft-libs/crates/mesh", default-features = false, features = ["gltf"] }
++craft-zip = { path = "../craft-libs/crates/zip" }
+ # The craft-objects clipboard payload other Craft apps paste: objects, text, images and their resources.
+-craft-objects = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-objects = { path = "../craft-libs/crates/objects" }
+ # The anchor-based path model, shape generators, hit testing and shape recognition over kurbo.
+-craft-geom = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-geom = { path = "../craft-libs/crates/geom" }
+ # Booleans (Pathfinder), Shape Builder regions, Live Paint planar maps, offset, outline stroke and simplify.
+-craft-pathops = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-pathops = { path = "../craft-libs/crates/pathops" }
+ # Geometry assertions and proptest strategies for the path model (`geom` feature).
+-craft-testkit = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", features = ["geom"] }
++craft-testkit = { path = "../craft-libs/crates/testkit", features = ["geom"] }
+ # The framework facade (`craft::ui`, `craft::settings`, `craft::platform`, ...). No default features: each crate names
+ # the members it imports.
+-craft = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft = { path = "../craft-libs/crates/craft" }
+ # Below the egui layer, so not through the facade: the colour harmony rules and their settings (craft-color-ui
+ # without its `ui` feature), the colour type they work in, and the craft-fonts tables the text crate's build writes.
+-craft-color-ui = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-theme = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-craft-fonts-build = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-color-ui = { path = "../craft-libs/crates/color-ui" }
++craft-theme = { path = "../craft-libs/crates/theme" }
++craft-fonts-build = { path = "../craft-libs/crates/fonts-build" }
+ # Nightly profile isolation, launch protocol, and security fence.
+-craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++craft-nightly = { path = "../craft-libs/crates/nightly" }
+ # internal
+ vectorcraft-color = { path = "crates/color" }
+ vectorcraft-doc = { path = "crates/doc" }
+@@ -285,38 +286,38 @@ codegen-units = 16
+ [patch.crates-io]
+ # kurbo 0.13.1 with craft-libs' fixes (vendor/kurbo): a point's winding is right beside a cubic that is almost a
+ # quadratic, and the stroker skips zero tangents.
+-kurbo = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-hayro-interpret = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-hayro-cmap = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-hayro-postscript = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-krilla = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++kurbo = { path = "../craft-libs/vendor/kurbo" }
++hayro-syntax = { path = "../craft-libs/vendor/hayro-syntax" }
++hayro-interpret = { path = "../craft-libs/vendor/hayro-interpret" }
++hayro-jbig2 = { path = "../craft-libs/vendor/hayro-jbig2" }
++hayro-cmap = { path = "../craft-libs/vendor/hayro-cmap" }
++hayro-postscript = { path = "../craft-libs/vendor/hayro-postscript" }
++krilla = { path = "../craft-libs/vendor/krilla" }
++linesweeper = { path = "../craft-libs/vendor/linesweeper" }
+ # skrifa 0.44 (epaint, glifo, usvg) with the automatic hinter's long blue-zone exit (craft-libs vendor/skrifa).
+-skrifa = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++skrifa = { path = "../craft-libs/vendor/skrifa" }
+ # usvg 0.48.1 (craft-svg, resvg, vectorcraft-svg) that lists a drawing's gradients, patterns, clip paths, masks and
+ # filters in time that grows with their number (craft-libs vendor/usvg). `cargo xtask pdf-deps` checks that it is used.
+-usvg ={ git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++usvg ={ path = "../craft-libs/vendor/usvg" }
+ # simplecss 0.2.2 (usvg, vectorcraft-svg) that reads long styles in time that grows with their length, keeps as many
+ # rules and declarations as its caller allows and tells when a sheet has more (craft-libs vendor/simplecss).
+-simplecss = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++simplecss = { path = "../craft-libs/vendor/simplecss" }
+ # jxl-oxide 0.12.6 and its crates (craft-jxl, vectorcraft-import) whose memory limit also counts ICC profiles, splines,
+ # patches and noise (craft-libs vendor/README.craft-jxl.md). All four move together. `cargo xtask pdf-deps` checks them.
+-jxl-color = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-jxl-frame = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-jxl-oxide = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
+-jxl-render = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e" }
++jxl-color = { path = "../craft-libs/vendor/jxl-color" }
++jxl-frame = { path = "../craft-libs/vendor/jxl-frame" }
++jxl-oxide = { path = "../craft-libs/vendor/jxl-oxide" }
++jxl-render = { path = "../craft-libs/vendor/jxl-render" }
+ # The egui family at craft::egui_fork::REV: it contains storytold/egui#127 (axis and feature tags given as bytes that
+ # no longer panic when a font's tag breaks the OpenType tag rules, #12440).
+-ecolor = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-emath = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-epaint = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-egui = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
+-eframe = { git = "https://github.com/storytold/egui.git", rev = "45d00d3c4099ede1ba4ea4c9e4f97f3106422df7" }
++ecolor = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++emath = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++epaint = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui-winit = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui_glow = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
++eframe = { git = "https://github.com/storytold/egui.git", rev = "1934b1694837761c72bc078cf4ea737ff24d76aa" }
+ winit = { git = "https://github.com/storytold/winit.git", rev = "b760984a9ed185e0ad3458b5f958f03a05a4cc61" }
+diff --git a/NOTICE b/NOTICE
+index 5f49d97add57fe5445f8751f164b4626592b94ed..02547be89bccf08176eb60c654de90a38eb1b6ef 100644
+--- a/NOTICE
++++ b/NOTICE
+@@ -24,6 +24,22 @@ Rust dependencies (vello_cpu, peniko, skrifa, harfrust, usvg, egui, eframe, …)
+ fetched through crates.io under their own permissive licenses (mostly MIT and/or Apache-2.0; also
+ BSD, ISC, Zlib, BSL-1.0 and Unicode-3.0).
+
++The macOS desktop app uses libloading 0.8.9 (https://crates.io/crates/libloading/0.8.9)
++under the ISC license.
++
++Copyright © 2015, Simonas Kazlauskas
++
++Permission to use, copy, modify, and/or distribute this software for any purpose with or without
++fee is hereby granted, provided that the above copyright notice and this permission notice appear
++in all copies.
++
++THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS
++SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
++AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
++WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
++NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
++THIS SOFTWARE.
++
+ The Finder extensions use objc2-quick-look-thumbnailing, objc2-quick-look-ui and
+ objc2-uniform-type-identifiers from https://github.com/madsmtm/objc2, licensed under
+ Zlib OR Apache-2.0 OR MIT.
+@@ -324,3 +340,45 @@ DEALINGS IN THE SOFTWARE.
+  * Based on the x86 SIMD extension for IJG JPEG library
+  * Copyright (C) 1999-2006, MIYASAKA Masaru.
+  */
++
++The Windows 3D mouse reader uses hidapi 2.6.7 (https://crates.io/crates/hidapi/2.6.7)
++with the windows-native feature under the MIT license.
++
++Copyright 2017 The hidapi-rs Developers
++
++Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
++associated documentation files (the "Software"), to deal in the Software without restriction,
++including without limitation the rights to use, copy, modify, merge, publish, distribute,
++sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all copies or substantial
++portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
++NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
++NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
++OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
++CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++
++The Windows 3D mouse reader uses WinSafe 0.0.29 (https://crates.io/crates/winsafe/0.0.29) under MIT.
++
++Copyright (c) 2019-present, Rodrigo Cesar de Freitas Dias
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/apps/vectorcraft-web/Cargo.toml b/apps/vectorcraft-web/Cargo.toml
+index 1f3688a2d8bd265fd5824eba76f02245cab8c69e..04b69f7df1a1bba21ee262d89ff9201362cfaa16 100644
+--- a/apps/vectorcraft-web/Cargo.toml
++++ b/apps/vectorcraft-web/Cargo.toml
+@@ -28,10 +28,10 @@ serde_json = { workspace = true }
+ eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit"] }
+ vectorcraft-overlay-gpu = { workspace = true }
+ # The page command API (storytold/craft-libs#413): the request plumbing behind window.vectorcraft.
+-craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", version = "0.1.0" }
++craft-web-api = { path = "../../../craft-libs/crates/web-api", version = "0.1.0" }
+ # The host messages a page that runs the app exchanges with it (storytold/craft-libs#358): files
+ # in, saves out, unsaved changes; `host`.
+-craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "838cac0abffae9e04fa95be52d84b2756160567e", version = "0.1.0" }
++craft-web-host = { path = "../../../craft-libs/crates/web-host", version = "0.1.0" }
+
+ # The browser supplies randomness for PDF encryption and scripts.
+ getrandom = { version = "0.4", features = ["wasm_js"] }
+diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
+index cbdc934c5604c440d4dd877800c5a5e889d3a6f1..f58fb7efcc34fb347187bb98c5e17faa53215a63 100644
+--- a/apps/vectorcraft/Cargo.toml
++++ b/apps/vectorcraft/Cargo.toml
+@@ -54,6 +54,7 @@ winit = { version = "0.30", default-features = false }
+ webbrowser = "1.2"
+
+ [target.'cfg(windows)'.dependencies]
++craft-ndof.workspace = true
+ # A paste's check that the clipboard still holds the offer it captured, and a text field's copy
+ # (src/clipboard.rs).
+ clipboard-win = { workspace = true }
+@@ -96,6 +97,7 @@ windows = { version = "0.62", features = ["Win32_Devices_Display", "Win32_Founda
+ craft = { workspace = true, features = ["tablet-wintab"] }
+
+ [target.'cfg(target_os = "macos")'.dependencies]
++craft-ndof.workspace = true
+ # Drags of art into other apps (src/mac_drag.rs).
+ craft = { workspace = true, features = ["platform-drag-out-system"] }
+ objc2 = "0.6"
+@@ -128,6 +130,7 @@ pollster = "1"
+ eframe = { workspace = true, features = ["glow"] }
+
+ [target.'cfg(target_os = "linux")'.dependencies]
++craft-ndof.workspace = true
+ # GNOME/Wayland needs client-side window controls without a bundled title font.
+ winit = { version = "0.30", default-features = false, features = ["wayland-csd-adwaita-notitle"] }
+ # A drawing tablet's pen pressure under X11 and XWayland (src/tablet.rs): XInput2 raw events on a
+diff --git a/apps/vectorcraft/src/app.rs b/apps/vectorcraft/src/app.rs
+index 3b4244c33e796ba30595993ecf872e145c538f78..b48e3a516166b1a34690b7f48f55349ede5b03f3 100644
+--- a/apps/vectorcraft/src/app.rs
++++ b/apps/vectorcraft/src/app.rs
+@@ -196,6 +196,8 @@ impl App {
+         // AppKit's terminate before `run_native` returns: the nightly session record is finished
+         // here, and the return path after the event loop is then a no-op.
+         nightly_session::finish_once();
++        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++        drop(self.mouse_3d.take());
+         #[cfg(all(windows, not(target_vendor = "win7")))]
+         super::windows_tablet::stop();
+         // Dropping the app can wait for the clipboard handles to let go: the windows leave the
+@@ -298,6 +300,10 @@ impl App {
+             }
+         }
+         self.app.tick(ctx);
++        #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++        if let Some(mouse) = &mut self.mouse_3d {
++            super::mouse_3d::frame(mouse, ctx, &mut self.app);
++        }
+         #[cfg(target_os = "macos")]
+         mac_apple_events::answer();
+         // A hidden window runs the control channel's commands here, without a UI pass.
+diff --git a/apps/vectorcraft/src/main.rs b/apps/vectorcraft/src/main.rs
+index c49f1707f433107b5c2129afd6aef6a497265b23..eded5e3bc6c77196dfd5230861ddca9eddd25786 100644
+--- a/apps/vectorcraft/src/main.rs
++++ b/apps/vectorcraft/src/main.rs
+@@ -62,6 +62,8 @@ mod mac_frame;
+ mod mac_tablet;
+ #[cfg(target_os = "macos")]
+ mod mac_window;
++#[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++mod mouse_3d;
+ mod nightly_session;
+ #[cfg(target_os = "macos")]
+ mod open_documents;
+@@ -387,6 +389,8 @@ struct App {
+     /// The pen of a native Wayland main window, whose moves and presses the input hook adds to the
+     /// frame ([`tablet::WaylandPen`]); `None` for any other window.
+     wayland_pen: Option<tablet::WaylandPen>,
++    #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++    mouse_3d: Option<craft_ndof::Client>,
+     /// Keeps the canvas told of Caps Lock on native Wayland while the app runs ([`caps_lock::watch`]).
+     #[cfg(target_os = "linux")]
+     _caps_lock: Option<craft::window::CapsLockWatch>,
+@@ -1464,6 +1468,8 @@ fn main() -> std::process::ExitCode {
+                     min_frame,
+                     last_frame_began: None,
+                     wayland_pen,
++                    #[cfg(any(target_os = "macos", target_os = "linux", target_os = "windows"))]
++                    mouse_3d: craft_ndof::Client::open("VectorCraft", *b"????"),
+                     #[cfg(target_os = "linux")]
+                     _caps_lock: caps_lock,
+                     #[cfg(all(target_os = "macos", feature = "wgpu"))]
+diff --git a/apps/vectorcraft/src/mouse_3d.rs b/apps/vectorcraft/src/mouse_3d.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..78ee9db67bd6ae82ceb8d72d104db15b1f3ac662
+--- /dev/null
++++ b/apps/vectorcraft/src/mouse_3d.rs
+@@ -0,0 +1,33 @@
++//! VectorCraft owns canvas commands, preferences and hit testing. The shared reader
++//! owns driver lifetime, motion integration, focus changes and point scrolling.
++use craft_ndof::{Client, Step};
++use vectorcraft_ui_egui::VectorcraftApp;
++
++#[cfg(test)]
++mod tests;
++
++fn editing(ctx: &egui::Context) -> Option<egui::Rect> {
++    craft::ui::runtime::focus::focused_rec(ctx)
++        .filter(|rec| rec.stop.keys.value || rec.stop.text)
++        .and_then(|rec| ctx.read_response(rec.stop.root))
++        .map(|r| r.rect)
++}
++
++pub fn frame(client: &Client, ctx: &egui::Context, app: &mut VectorcraftApp) {
++    if let Some(step) = client.frame(ctx, app.navigation_surface(ctx), editing) {
++        apply(app, step);
++    }
++}
++
++fn apply(app: &mut VectorcraftApp, step: Step) {
++    let prefs = &app.session.prefs;
++    if step.pressed & 2 != 0 {
++        let _ = app.run("view.fitArtboard", serde_json::json!({}));
++    } else if step.pressed & 1 != 0 {
++        if app.session.active().is_some_and(|doc| !doc.selection.objects.is_empty()) {
++            let _ = app.run("addon.arrange.zoomSelection", serde_json::json!({}));
++        }
++    } else if let Some(delta) = step.view(prefs.pan_speed_3d_mouse, prefs.zoom_speed_3d_mouse, prefs.rotate_view_with_3d_mouse) {
++        app.navigate_canvas(delta.pan, delta.zoom, delta.degrees);
++    }
++}
+diff --git a/apps/vectorcraft/src/mouse_3d/tests.rs b/apps/vectorcraft/src/mouse_3d/tests.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0b0e16d7fb16f65c37e6bb5ddb4d654558a4c64
+--- /dev/null
++++ b/apps/vectorcraft/src/mouse_3d/tests.rs
+@@ -0,0 +1,355 @@
++use super::*;
++use craft_ndof::{Input, NavigationTarget};
++use serde_json::json;
++use std::time::{Duration, Instant};
++use vectorcraft_engine::Session;
++use vectorcraft_ui_egui::testing::{app_frame, ui_context};
++
++fn window() -> (VectorcraftApp, egui::Context) {
++    let ctx = ui_context();
++    let mut app = VectorcraftApp::new(Session::new(), Default::default());
++    app.run("file.new", json!({"width": 600, "height": 400})).unwrap();
++    draw(&mut app, &ctx);
++    draw(&mut app, &ctx);
++    assert!(app.navigation_target().is_some());
++    (app, ctx)
++}
++
++fn draw(app: &mut VectorcraftApp, ctx: &egui::Context) {
++    let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 900.0))), ..Default::default() };
++    app_frame(app, ctx, raw);
++}
++
++fn gesture(app: &mut VectorcraftApp, axes: [i16; 6]) {
++    let mut input = Input::default();
++    let now = Instant::now();
++    input.axes(now, axes);
++    input.axes(now + Duration::from_millis(15), [0; 6]);
++    apply(app, input.take(now + Duration::from_millis(20)));
++}
++
++#[test]
++fn the_art_follows_the_cap_even_in_a_rotated_view_and_pulling_zooms_in() {
++    let (mut app, ctx) = window();
++    app.run("view.rotate", json!({"angle": 90})).unwrap();
++    let before = app.canvas_view().unwrap();
++    let revision = app.session.active().unwrap().revision;
++    gesture(&mut app, [125, 160, -85, -100, 75, 0]);
++    draw(&mut app, &ctx);
++    let after = app.canvas_view().unwrap();
++    let shift = after.to_screen(before.center) - after.rect.center();
++    assert!(shift.x > 0.0 && shift.y < 0.0, "slide right and lift: {shift:?}");
++    assert!(after.zoom > before.zoom);
++    assert_eq!(before.rotation, after.rotation, "tilt is ignored");
++    assert_eq!(app.session.active().unwrap().revision, revision);
++    gesture(&mut app, [0, -160, 0, 0, 0, 0]);
++    let out = app.canvas_view().unwrap();
++    assert!(out.zoom < after.zoom);
++    assert_eq!(out.center, after.center, "zoom holds the centre of the canvas");
++}
++
++#[test]
++fn turning_off_twist_keeps_pan_zoom_and_the_existing_angle() {
++    let (mut app, _) = window();
++    let turn = |app: &mut VectorcraftApp, value| {
++        app.run("prefs.set", json!({"key": "rotateViewWith3DMouse", "value": value})).unwrap();
++    };
++    let before = app.canvas_view().unwrap();
++    turn(&mut app, true);
++    gesture(&mut app, [0, 0, 0, 0, 0, 160]);
++    let turned = app.canvas_view().unwrap();
++    assert_ne!(turned.rotation, before.rotation);
++    assert_eq!(turned.center, before.center);
++    turn(&mut app, false);
++    gesture(&mut app, [85, 90, 100, 0, 0, -120]);
++    let after = app.canvas_view().unwrap();
++    assert_eq!(turned.rotation, after.rotation);
++    assert_ne!(turned.center, after.center);
++    assert!(after.zoom > turned.zoom);
++    let saved = app.session.prefs.to_json();
++    assert_eq!(saved["rotateViewWith3DMouse"], false);
++    assert_eq!(saved["trackpadRotateView"], true);
++}
++
++#[test]
++fn changing_document_or_opening_preferences_ends_the_navigation_target() {
++    let (mut app, ctx) = window();
++    let first = app.navigation_target().unwrap();
++    app.run("file.new", json!({"width": 500, "height": 350})).unwrap();
++    draw(&mut app, &ctx);
++    assert_ne!(app.navigation_target().unwrap(), first);
++    app.run("edit.preferences", json!({"category": "General"})).unwrap();
++    assert!(app.navigation_target().is_none());
++}
++
++#[test]
++fn halving_pan_speed_halves_screen_motion_at_any_zoom() {
++    let (mut app, _) = window();
++    let mut move_at = |speed, zoom| {
++        app.run("prefs.set", json!({"key": "panSpeed3DMouse", "value": speed})).unwrap();
++        app.run("view.setZoom", json!({"zoom": zoom})).unwrap();
++        let before = app.canvas_view().unwrap();
++        gesture(&mut app, [120, 90, 0, 0, 0, 0]);
++        let after = app.canvas_view().unwrap();
++        let shift = after.to_screen(before.center) - after.rect.center();
++        (shift.x, after.zoom / before.zoom)
++    };
++    let (full, zoom) = move_at(100, 50);
++    let (half, other_zoom) = move_at(50, 200);
++    assert!(half > 0.0 && (full - 2.0 * half).abs() < 0.001);
++    assert!((zoom - other_zoom).abs() < 1e-9);
++}
++
++#[test]
++fn zoom_speed_scales_the_rate_without_changing_pan_or_twist() {
++    let (mut app, _) = window();
++    let mut rates = |speed| {
++        app.run("prefs.set", json!({"key":"zoomSpeed3DMouse", "value":speed})).unwrap();
++        let before = app.canvas_view().unwrap();
++        gesture(&mut app, [80, 120, -60, 0, 0, 105]);
++        let after = app.canvas_view().unwrap();
++        ((after.zoom / before.zoom).ln(), after.to_screen(before.center) - after.rect.center(), after.rotation - before.rotation)
++    };
++    let (normal, pan, twist) = rates(100);
++    let (fast, same_pan, same_twist) = rates(150);
++    assert!(normal > 0.0 && (fast - 1.5 * normal).abs() < 1e-9);
++    assert!((pan - same_pan).length() < 0.001 && (twist - same_twist).abs() < 1e-9);
++    assert_eq!(app.session.prefs.to_json()["zoomSpeed3DMouse"], 150.0);
++}
++
++#[test]
++fn light_pan_accumulates_across_redraws_while_opposite_zoom_steps_cancel() {
++    let (mut app, ctx) = window();
++    let start = app.canvas_view().unwrap();
++    let mut input = Input::default();
++    let now = Instant::now();
++    let mut travel = 0.0;
++    for i in 0..12 {
++        let before = app.canvas_view().unwrap();
++        let pull = if i < 6 { 85 } else { -85 };
++        let t = now + Duration::from_millis(16 * i);
++        input.axes(t, [6, pull, 0, 0, 0, 0]);
++        apply(&mut app, input.take(t + Duration::from_millis(16)));
++        draw(&mut app, &ctx);
++        let after = app.canvas_view().unwrap();
++        let shift = (after.to_screen(before.center) - after.rect.center()).x;
++        assert!(shift > 0.0 && shift < 1.0, "keep fractional pan while zooming: {shift}");
++        if i == 0 {
++            assert!(after.zoom > start.zoom);
++        } else {
++            assert!((shift - travel / i as f32).abs() < 0.001, "pan speed changed while zooming");
++        }
++        travel += shift;
++    }
++    assert!(travel > 1.0);
++    assert!((app.canvas_view().unwrap().zoom / start.zoom - 1.0).abs() < 1e-9);
++}
++
++fn scroll_frame(app: &mut VectorcraftApp, ctx: &egui::Context, events: Vec<egui::Event>) -> Vec<egui::accesskit::Node> {
++    let raw =
++        egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 540.0))), events, ..Default::default() };
++    app_frame(app, ctx, raw).platform_output.accesskit_update.unwrap().nodes.into_iter().map(|(_, n)| n).collect()
++}
++
++fn send_scroll(app: &mut VectorcraftApp, ctx: &egui::Context, lift: i16) {
++    let target = app.navigation_surface(ctx).unwrap();
++    assert!(matches!(target, NavigationTarget::Scroll { .. }));
++    let mut input = Input::default();
++    let now = Instant::now();
++    input.scroll(now, [0, 220, lift, 0, 0, 180]);
++    input.buttons(2);
++    assert!(input.take(now + Duration::from_millis(16)).route(ctx, target, editing).is_none());
++}
++
++fn scroll_step(app: &mut VectorcraftApp, ctx: &egui::Context, lift: i16) -> Vec<egui::accesskit::Node> {
++    send_scroll(app, ctx, lift);
++    scroll_frame(app, ctx, vec![])
++}
++
++#[test]
++fn hovering_lists_scrolls_the_contents_without_navigating_the_drawing() {
++    use egui::accesskit::Role;
++    let (mut app, ctx) = window();
++    ctx.enable_accesskit();
++    for dialog in [false, true] {
++        if dialog {
++            app.run("edit.preferences", json!({"category":"General"})).unwrap();
++        }
++        for _ in 0..3 {
++            scroll_frame(&mut app, &ctx, vec![]);
++        }
++        let row = |nodes: &[egui::accesskit::Node]| {
++            let (role, label) = if dialog { (Role::Label, "Keyboard Increment") } else { (Role::Heading, "Guides") };
++            nodes
++                .iter()
++                .filter(|n| n.role() == role && n.label() == Some(label))
++                .filter_map(|n| n.bounds())
++                .min_by(|a, b| a.x0.total_cmp(&b.x0))
++                .unwrap()
++        };
++        let start = row(&scroll_frame(&mut app, &ctx, vec![]));
++        let at = egui::pos2(start.x0 as f32 + 4.0, start.y0 as f32 + 4.0);
++        scroll_frame(&mut app, &ctx, vec![egui::Event::PointerMoved(at)]);
++        let before = app.canvas_view().unwrap();
++        let mut nodes = scroll_step(&mut app, &ctx, -350);
++        for _ in 0..5 {
++            nodes = scroll_step(&mut app, &ctx, -350);
++        }
++        assert!(row(&nodes).y0 < start.y0, "a lift moves the row up (dialog = {dialog})");
++        for _ in 0..10 {
++            nodes = scroll_step(&mut app, &ctx, 350);
++        }
++        assert!((row(&nodes).y0 - start.y0).abs() < 1.0, "pressing returns to the start");
++        // A steady lift continues while the mouse sweeps across this panel or dialog.
++        for dx in [18.0, 60.0, 12.0, 0.0] {
++            let last = row(&nodes).y0;
++            send_scroll(&mut app, &ctx, -115);
++            nodes = scroll_frame(&mut app, &ctx, vec![egui::Event::PointerMoved(at + egui::vec2(dx, 0.0))]);
++            assert!(row(&nodes).y0 < last, "moving inside the list must not interrupt scrolling (dialog = {dialog})");
++        }
++        if !dialog {
++            // A change of surface between sampling and delivery must not turn a list step into a canvas zoom.
++            send_scroll(&mut app, &ctx, -350);
++            scroll_frame(&mut app, &ctx, vec![egui::Event::PointerMoved(before.rect.center())]);
++            assert!(matches!(app.navigation_surface(&ctx), Some(NavigationTarget::Canvas(_))));
++            assert!(!ctx.input(|i| i.raw.events.iter().any(|e| matches!(e, egui::Event::MouseWheel { .. }))));
++            scroll_frame(&mut app, &ctx, vec![egui::Event::PointerMoved(at)]);
++        }
++        assert_eq!(app.canvas_view().unwrap(), before, "neither zoom, twist nor a button reaches the art");
++        app.run("prefs.set", json!({"key":"scrollWith3DMouse","value":false})).unwrap();
++        assert_eq!(app.navigation_surface(&ctx), app.navigation_target().map(NavigationTarget::Canvas));
++        assert_eq!(app.navigation_surface(&ctx).is_none(), dialog);
++        app.run("prefs.set", json!({"key":"scrollWith3DMouse","value":true})).unwrap();
++    }
++}
++
++#[test]
++fn preferences_in_its_own_window_scrolls_with_no_pointer_in_the_main_window() {
++    use egui::{ViewportId, ViewportInfo};
++    use std::{cell::Cell, rc::Rc};
++    let (mut app, ctx) = window();
++    ctx.set_embed_viewports(false);
++    ctx.enable_accesskit();
++    let row = Rc::new(Cell::new(None));
++    let seen = row.clone();
++    let pointer = Rc::new(Cell::new(None));
++    let motion = pointer.clone();
++    egui::Context::set_immediate_viewport_renderer(move |ctx, mut viewport| {
++        let id = viewport.ids.this;
++        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
++        let focus = |focused| ViewportInfo { focused: Some(focused), inner_rect: Some(rect), outer_rect: Some(rect), ..Default::default() };
++        let viewports = [(id, focus(true)), (ViewportId::ROOT, focus(false))].into_iter().collect();
++        let input = egui::RawInput {
++            viewport_id: id,
++            viewports,
++            screen_rect: Some(rect),
++            events: motion.take().map(egui::Event::PointerMoved).into_iter().collect(),
++            ..Default::default()
++        };
++        let mut output = ctx.run_ui(input, |ui| (viewport.viewport_ui_cb)(ui));
++        output.textures_delta.clear();
++        let tree = output.platform_output.accesskit_update.unwrap();
++        let field = tree
++            .nodes
++            .iter()
++            .map(|(_, n)| n)
++            .find(|n| n.label() == Some("Keyboard Increment") && n.role() == egui::accesskit::Role::SpinButton)
++            .unwrap();
++        let bounds = field.bounds().unwrap();
++        let center = egui::pos2((bounds.x0 + bounds.x1) as f32 * 0.5, (bounds.y0 + bounds.y1) as f32 * 0.5);
++        seen.set(Some((id, center, bounds.width() as f32, field.numeric_value().unwrap())));
++    });
++    app.run("edit.preferences", json!({"category":"General"})).unwrap();
++    draw(&mut app, &ctx);
++    let (dialog, at, width, value) = row.get().unwrap();
++    pointer.set(Some(at));
++    assert_ne!(dialog, ViewportId::ROOT);
++    // The root still runs the device client, but only the child has focus and a pointer.
++    let frame = |app: &mut VectorcraftApp| {
++        let viewports = ctx.input_for(dialog, |i| i.raw.viewports.clone());
++        app_frame(app, &ctx, egui::RawInput { viewports, focused: false, ..Default::default() });
++    };
++    for _ in 0..3 {
++        frame(&mut app);
++    }
++    let (_, top, _, _) = row.get().unwrap();
++    assert!(
++        matches!(app.navigation_surface(&ctx).filter(|_| craft_ndof::focused(&ctx)), Some(NavigationTarget::Scroll { viewport, .. }) if viewport == dialog)
++    );
++    let before = app.canvas_view().unwrap();
++    let mut last = top.y;
++    for step in 0..12 {
++        // Hover the numeric control, then cross between the field and its label.
++        if step >= 2 {
++            let offset = if step % 2 == 0 { -width } else { 0.0 };
++            pointer.set(Some(egui::pos2(at.x + offset, last)));
++        }
++        send_scroll(&mut app, &ctx, -115);
++        frame(&mut app);
++        let (_, next, _, current) = row.get().unwrap();
++        assert!(next.y < last, "a steady lift should move every frame, including during mouse motion (step {step})");
++        assert_eq!(current, value, "hovering a field must not edit the setting");
++        last = next.y;
++    }
++    assert_eq!(app.canvas_view().unwrap(), before);
++}
++
++#[test]
++fn the_zoom_presets_popup_takes_the_cap_from_the_canvas() {
++    use egui::{Event, accesskit::Role};
++    let (mut app, ctx) = window();
++    ctx.enable_accesskit();
++    for _ in 0..3 {
++        scroll_frame(&mut app, &ctx, vec![]);
++    }
++    let nodes = scroll_frame(&mut app, &ctx, vec![]);
++    let preset = nodes.iter().find(|n| n.role() == Role::Button && n.label() == Some("Zoom Presets")).unwrap().bounds().unwrap();
++    let pos = egui::pos2((preset.x0 + preset.x1) as f32 * 0.5, (preset.y0 + preset.y1) as f32 * 0.5);
++    let click = |pressed| Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
++    scroll_frame(&mut app, &ctx, vec![Event::PointerMoved(pos), click(true)]);
++    scroll_frame(&mut app, &ctx, vec![click(false)]);
++    let nodes = scroll_frame(&mut app, &ctx, vec![]);
++    let (_, _, rect) = craft::ui::runtime::overlay::open_popups(&ctx).pop().unwrap();
++    let first_visible = |nodes: &[egui::accesskit::Node]| {
++        nodes
++            .iter()
++            .filter(|n| n.role() == Role::MenuItemRadio)
++            .filter_map(|n| Some((n.label()?.to_owned(), n.bounds()?)))
++            .filter(|(_, b)| b.y1 > b.y0)
++            .min_by(|a, b| a.1.y0.total_cmp(&b.1.y0))
++            .map(|p| p.0)
++    };
++    let first = first_visible(&nodes).unwrap();
++    let before = app.canvas_view().unwrap();
++    scroll_frame(&mut app, &ctx, vec![Event::PointerMoved(rect.center())]);
++    let mut nodes = scroll_step(&mut app, &ctx, -350);
++    for _ in 0..12 {
++        nodes = scroll_step(&mut app, &ctx, -350);
++    }
++    assert_ne!(first_visible(&nodes).unwrap(), first);
++    assert_eq!(app.canvas_view().unwrap(), before);
++}
++
++#[test]
++fn buttons_frame_once_per_press_and_do_not_keep_dropped_motion_alive() {
++    let mut input = Input::default();
++    let start = Instant::now();
++    input.axes(start, [150, 0, 0, 0, 0, 0]);
++    let later = start + Duration::from_secs(1);
++    input.buttons(1);
++    input.buttons(0);
++    let frame = input.take(later);
++    assert!(!frame.moving && frame.motion == [0.0; 4]);
++    let (mut app, ctx) = window();
++    let fitted = app.canvas_view().unwrap();
++    app.run("shape.rectangle", json!({"x": 50, "y": 50, "width": 40, "height": 30})).unwrap();
++    app.run("select.all", json!({})).unwrap();
++    apply(&mut app, frame);
++    assert!(app.canvas_view().unwrap().zoom > fitted.zoom);
++    input.buttons(2);
++    apply(&mut app, input.take(later));
++    input.buttons(2);
++    assert_eq!(input.take(later).pressed, 0);
++    draw(&mut app, &ctx);
++    assert!(app.canvas_view().unwrap().zoom <= fitted.zoom + 1e-6);
++}
+diff --git a/crates/engine/src/cmd/prefscmds.rs b/crates/engine/src/cmd/prefscmds.rs
+index 6430d8b6aef4d983cd87f6e58fc056be44d74765..9833724da8ab1f3cda20138f220b305ead056e29 100644
+--- a/crates/engine/src/cmd/prefscmds.rs
++++ b/crates/engine/src/cmd/prefscmds.rs
+@@ -318,6 +318,10 @@ pub const PREF_SPECS: &[PrefSpec] = &[
+     p!("showSelectionCountInControlBar", "General", "Options", "Show Selection Count in Control Bar", bool),
+     p!("trackpadRotateView", "General", "Options", "Trackpad Gesture to Rotate View", bool),
+     p!("rotatedViewCrossGuide", "General", "Options", "Show Cross Guide While Rotating View", bool),
++    p!("panSpeed3DMouse", "General", "Options", "3D Mouse Pan Speed", num(10.0, 250.0, "%")),
++    p!("zoomSpeed3DMouse", "General", "Options", "3D Mouse Zoom Speed", num(10.0, 250.0, "%")),
++    p!("rotateViewWith3DMouse", "General", "Options", "Rotate View with 3D Mouse", bool),
++    p!("scrollWith3DMouse", "General", "Options", "Scroll Panels and Dialogs with 3D Mouse", bool),
+     p!("panWithSpaceWithoutClick", "General", "Options", "Pan Without Clicking While Holding Space", bool),
+     p!("holdToolKeys", "General", "Options", "Hold a Tool Shortcut to Use the Tool Temporarily", bool),
+     p!("holdShortcuts", "General", "Options", "Hold Shortcuts", bool),
+diff --git a/crates/engine/src/prefs.rs b/crates/engine/src/prefs.rs
+index 8111278a48210191742d4f314dc37ed2c604f36a..8aa6593858775d86793401faa9d1e78c7da16b79 100644
+--- a/crates/engine/src/prefs.rs
++++ b/crates/engine/src/prefs.rs
+@@ -237,6 +237,18 @@ pub struct Prefs {
+     /// Show a screen-aligned red cross (+) guide centered on the viewport while rotating the view
+     /// (off by default).
+     pub rotated_view_cross_guide: bool,
++    /// Horizontal and vertical pan speed as a percentage of the default 3D mouse speed.
++    #[serde(rename = "panSpeed3DMouse")]
++    pub pan_speed_3d_mouse: f64,
++    /// Zoom rate as a percentage of the default 3D mouse zoom rate.
++    #[serde(rename = "zoomSpeed3DMouse")]
++    pub zoom_speed_3d_mouse: f64,
++    /// A 3D mouse can turn the view independently of trackpad gestures.
++    #[serde(rename = "rotateViewWith3DMouse")]
++    pub rotate_view_with_3d_mouse: bool,
++    /// Route 3D mouse translations to the panel or dialog under the pointer.
++    #[serde(rename = "scrollWith3DMouse")]
++    pub scroll_with_3d_mouse: bool,
+     /// Space pans with pointer motion alone instead of requiring a drag, off by default.
+     pub pan_with_space_without_click: bool,
+     /// A single-key tool shortcut held down chooses its tool until the key is let go, and then the
+@@ -1301,6 +1313,10 @@ impl Default for Prefs {
+             show_selection_count_in_control_bar: false,
+             trackpad_rotate_view: true,
+             rotated_view_cross_guide: false,
++            pan_speed_3d_mouse: 100.0,
++            zoom_speed_3d_mouse: 100.0,
++            rotate_view_with_3d_mouse: true,
++            scroll_with_3d_mouse: true,
+             pan_with_space_without_click: false,
+             hold_tool_keys: true,
+             hold_shortcuts: false,
+diff --git a/crates/ui-dialogs/src/prefs_dialog/controls.rs b/crates/ui-dialogs/src/prefs_dialog/controls.rs
+index bedb2400cfd52e3bc6d234f51b73c50c2bd1f156..6232ee8315de3d0d8dcb9fe6d3e805ad67712697 100644
+--- a/crates/ui-dialogs/src/prefs_dialog/controls.rs
++++ b/crates/ui-dialogs/src/prefs_dialog/controls.rs
+@@ -10,6 +10,8 @@ use crate::theme::Accent;
+ /// The decimals each number row shows, and the step its arrow keys and the wheel take (`None`: the row's own).
+ const NUMBERS: &[(&str, u8, Option<f64>)] = &[
+     ("constrainAngle", 1, None),
++    ("panSpeed3DMouse", 3, None),
++    ("zoomSpeed3DMouse", 3, None),
+     ("keyHoldDelay", 2, Some(0.05)),
+     ("selectionTolerance", 1, None),
+     ("snapToPointTolerance", 1, None),
+diff --git a/crates/ui-dialogs/src/prefs_dialog/descriptions.rs b/crates/ui-dialogs/src/prefs_dialog/descriptions.rs
+index 0c02b50ceaaf5e890b6b327f6ec46040a12071b3..be2238468f79a256ed8e9df90a675d5bcbb17428 100644
+--- a/crates/ui-dialogs/src/prefs_dialog/descriptions.rs
++++ b/crates/ui-dialogs/src/prefs_dialog/descriptions.rs
+@@ -104,6 +104,13 @@ pub const DESCRIPTIONS: &[(&str, &str)] = &[
+     ),
+     ("trackpadRotateView", "A two-finger rotate gesture on a trackpad rotates the canvas view."),
+     ("rotatedViewCrossGuide", "While you drag with the Rotate View tool, shows a red cross guide centered on the canvas."),
++    ("panSpeed3DMouse", "At 50% the canvas pans half as fast. Zoom and rotation keep their speed."),
++    ("zoomSpeed3DMouse", "Adjust how fast the view zooms when you pull or push the cap. Pan and rotation keep their speed."),
++    ("rotateViewWith3DMouse", "Twist the cap to rotate the view around the canvas center. Turn this off to pan and zoom without rotating."),
++    (
++        "scrollWith3DMouse",
++        "Lift or press the cap to scroll the panel or dialog under the pointer. Slide sideways to scroll horizontally where supported. Turn this off for canvas navigation only.",
++    ),
+     ("panWithSpaceWithoutClick", "Move the pointer to pan while holding Space. When off, hold Space and drag with the primary button."),
+     ("interpolateControlPoints", "When you move anchor points, each curve with one moved end keeps its shape relative to its ends."),
+     ("deleteKeepsPathsJoined", "Delete removes the selected anchor points and refits the curve around each one, instead of opening the path there."),
+diff --git a/crates/ui-dialogs/src/prefs_dialog/placement.rs b/crates/ui-dialogs/src/prefs_dialog/placement.rs
+index 89e333bc61571361e463c0261b7602582b8b2c1b..587b4cb42d34997c0b1c2ceb97b2067891782fb4 100644
+--- a/crates/ui-dialogs/src/prefs_dialog/placement.rs
++++ b/crates/ui-dialogs/src/prefs_dialog/placement.rs
+@@ -107,6 +107,10 @@ pub const PREF_PLACEMENT: &[Page] = &[
+                     "ctrlWheelScrollsSideways",
+                     "trackpadRotateView",
+                     "rotatedViewCrossGuide",
++                    "panSpeed3DMouse",
++                    "zoomSpeed3DMouse",
++                    "rotateViewWith3DMouse",
++                    "scrollWith3DMouse",
+                     "panWithSpaceWithoutClick",
+                     "scrubNumericFields",
+                     "altSelectsMenuBar",
+@@ -362,6 +366,10 @@ const SYNONYMS: &[(&str, &str)] = &[
+     ("doubleClickToIsolate", "double click"),
+     ("isolateActiveLayerWhenNothingSelected", "isolation isolate active layer selection"),
+     ("linuxDisplayServer", "Wayland X11 XWayland"),
++    ("panSpeed3DMouse", "sensitivity SpaceMouse 3Dconnexion"),
++    ("zoomSpeed3DMouse", "sensitivity SpaceMouse 3Dconnexion"),
++    ("rotateViewWith3DMouse", "twist SpaceMouse 3Dconnexion"),
++    ("scrollWith3DMouse", "hover follow pointer popup SpaceMouse 3Dconnexion"),
+     ("explorerAppIcon", "thumbnail preview Windows"),
+     ("historyStates", "undo redo memory"),
+     ("snapToPointTolerance", "snap snapping"),
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 84d58b2cea4eb97f8ac16e2f24e4d38ef7cae0e2..517d0f37042f7d812c440c859a2f3c8e3264d101 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -23,6 +23,7 @@ interface-fonts = []
+ testing = ["craft/ui-testing", "vectorcraft-text/test-fonts", "vectorcraft-plugins/test-steady", "vectorcraft-ui-dialogs/testing"]
+
+ [dependencies]
++craft-ndof.workspace = true
+ craft = { workspace = true, features = [
+     "ui",
+     # The framework's stack uses egui's own default faces, which egui's `default_fonts` below embeds already.
+diff --git a/crates/ui-egui/src/app/view.rs b/crates/ui-egui/src/app/view.rs
+index 14aec162615ccb2c626d3147ab4251f20114fc3f..d15bd38fec7d1046a4bca4cad678c109a4851b3a 100644
+--- a/crates/ui-egui/src/app/view.rs
++++ b/crates/ui-egui/src/app/view.rs
+@@ -399,6 +399,36 @@ impl VectorcraftApp {
+         (v.rect.width() > 0.0 && v.rect.height() > 0.0).then(|| v.canvas(self.ui_scaling(), v.rect))
+     }
+
++    /// The view that can take continuous navigation from a device, once the canvas has been drawn.
++    /// A change of view (including another window of the same document) ends the previous gesture.
++    pub fn navigation_target(&self) -> Option<u64> {
++        if self.ui.home.is_some() || self.ui.palette_open || self.ui.screen_mode == 3 || crate::panel_docking::modal_window_up(self) {
++            return None;
++        }
++        self.view().filter(|v| v.fitted && v.rect.is_positive()).map(|v| v.runtime_id)
++    }
++
++    /// A single step from a navigation device. Turn clockwise and zoom around the canvas centre,
++    /// then move the art in screen points, regardless of UI Scaling or the new view rotation.
++    pub fn navigate_canvas(&mut self, pan: egui::Vec2, factor: f64, degrees: f64) {
++        if !pan.is_finite() || !factor.is_finite() || factor <= 0.0 || !degrees.is_finite() {
++            return;
++        }
++        let Some(mut cv) = self.canvas_view() else { return };
++        let scaling = self.ui_scaling();
++        let canvas = self.canvas_of(None);
++        let large = !canvas.is_infinite() && self.session.active().is_some_and(|d| d.doc.is_large_canvas());
++        let Some(v) = self.view_mut() else { return };
++        if factor != 1.0 {
++            cv.zoom = canvas.clamp_zoom_for(v.zoom * factor, large) / f64::from(scaling);
++            v.fit_zoom = None;
++        }
++        cv.rotation = craft_geom::normalize_deg(cv.rotation + degrees);
++        craft::ui::canvas::pan(&mut cv, pan / scaling);
++        v.set_canvas(&cv, scaling);
++        v.moved = Some(ViewMove::Jump);
++    }
++
+     /// Preferences › User Interface › UI Scaling, as the interface applies it.
+     pub(crate) fn ui_scaling(&self) -> f32 {
+         super::applied_ui_scaling(self.session.prefs.ui_scaling)
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 64a2b49e6541c767a282a9bb6f44f66206acd5eb..ff30b9e7db4b0bccbc2b21aa2afb951441e97edf 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -206,6 +206,7 @@ mod services;
+ pub use app::MAX_RECENT_FONTS;
+ pub use caches::{CacheKey, CanvasCache, LivePaintGapsCache, MetricGuidesCache, Perf, PlacedKey, PrintTilingCache, SliceCache, SliceKey, SliceReach};
+ pub use canvas::InvertTriangles;
++pub use panel_docking::NavigationTarget;
+ #[cfg(test)]
+ pub(crate) use services::browsable_url;
+ pub use services::{
+diff --git a/crates/ui-egui/src/panel_docking.rs b/crates/ui-egui/src/panel_docking.rs
+index 240683e3e28e2f734cffb4b0f23a119cdfbb01fe..2dbf51d848d3e39e2a584dfa672f49047b945944 100644
+--- a/crates/ui-egui/src/panel_docking.rs
++++ b/crates/ui-egui/src/panel_docking.rs
+@@ -210,6 +210,65 @@ pub(crate) fn panel_layers(app: &VectorcraftApp) -> &[egui::Id] {
+     &app.dock_rt.panel_layers
+ }
+
++pub use craft_ndof::NavigationTarget;
++
++impl VectorcraftApp {
++    /// Use the same panel bounds and overlay order as the pointer. The wheel service inside the
++    /// chosen window resolves nested lists and clips, including lists at the end of their range.
++    pub fn navigation_surface(&self, ctx: &egui::Context) -> Option<NavigationTarget> {
++        use craft::ui::runtime::overlay;
++        let canvas = || self.navigation_target().map(NavigationTarget::Canvas);
++        if !self.session.prefs.scroll_with_3d_mouse {
++            return canvas();
++        }
++        if self.file_dialog_open() || ctx.input(|i| i.pointer.any_down()) {
++            return None;
++        }
++        let modal = modal_window_up(self) || self.ui.palette_open;
++        let root = egui::ViewportId::ROOT;
++        let window = |viewport: egui::ViewportId| NavigationTarget::Scroll { viewport, owner: viewport.0, bounds: egui::Rect::EVERYTHING };
++        if modal {
++            // A native dialog owns a separate pointer and input pass. Keep it as the target
++            // while the main window has no pointer. Delivery still requires a hover inside it.
++            let key = WindowHost::of(ctx).key_window();
++            let dialog = if key == root { crate::prefs_dialog::viewport(self).unwrap_or(root) } else { key };
++            if dialog != root {
++                return (!self.dock_rt.windows.iter().any(|(_, id)| *id == dialog)).then_some(window(dialog));
++            }
++        } else if !self.dock_rt.windows.is_empty() {
++            let host = WindowHost::of(ctx);
++            if let Some(viewport) = host.desktop_pointer().and_then(|at| host.viewport_at(at))
++                && self.dock_rt.windows.iter().any(|(_, id)| *id == viewport)
++            {
++                return Some(window(viewport));
++            }
++        }
++        let Some(at) = ctx.input(|i| i.pointer.hover_pos()) else { return canvas() };
++        let scroll = |owner, bounds| NavigationTarget::Scroll { viewport: root, owner, bounds };
++        if let Some((id, _, rect)) = overlay::open_popups(ctx).into_iter().rev().find(|(_, _, rect)| rect.contains(at)) {
++            return Some(scroll(id, rect));
++        }
++        if modal || self.any_dialog_open() {
++            // The empty space outside the top dialog is a backdrop, never the canvas beneath it.
++            let top = overlay::top(ctx)?;
++            return overlay::family(ctx, top)
++                .into_iter()
++                .filter_map(|id| overlay::entry(ctx, id))
++                .find(|layer| layer.rank.is_modal() && layer.rect.contains(at))
++                .map(|layer| scroll(layer.id, layer.rect));
++        }
++        if let Some(layer) = ctx.layer_id_at(at)
++            && self.dock_rt.panel_layers.contains(&layer.id)
++        {
++            return overlay::entry(ctx, layer.id).map(|entry| scroll(layer.id, entry.rect));
++        }
++        if let Some((column, rect)) = self.dock_rt.columns.iter().find(|(_, rect)| rect.contains(at)) {
++            return Some(scroll(egui::Id::unique(("navigation-column", column)), *rect));
++        }
++        canvas()
++    }
++}
++
+ /// `ui.docking`: the layout in use, the hidden panels, the open flyout, the focused panel, the
+ /// Auto-Collapse preference, whether the panels show, the window edge whose panels are revealed
+ /// while they are hidden, and where the dock columns and floating windows were last drawn.
+diff --git a/crates/ui-egui/src/prefs_dialog/model.rs b/crates/ui-egui/src/prefs_dialog/model.rs
+index 941ed7980c6c7597320eca35d95d24ba4cee4ded..c854cf909470360a5bcd7ff1fbfe21f7153cc987 100644
+--- a/crates/ui-egui/src/prefs_dialog/model.rs
++++ b/crates/ui-egui/src/prefs_dialog/model.rs
+@@ -342,6 +342,9 @@ pub(super) fn on_this_platform(key: &str) -> bool {
+         "systemTitleBar" => cfg!(all(not(target_arch = "wasm32"), not(target_os = "macos"))),
+         "appTitleBar" => APP_TITLE_BAR_SHOWN,
+         "linuxDisplayServer" => cfg!(target_os = "linux"),
++        "panSpeed3DMouse" | "zoomSpeed3DMouse" | "rotateViewWith3DMouse" | "scrollWith3DMouse" => {
++            cfg!(any(target_os = "macos", target_os = "linux", target_os = "windows"))
++        }
+         "explorerAppIcon" => cfg!(windows),
+         // The macOS menu bar is the system's, and Alt (Option) does not reach it.
+         "altSelectsMenuBar" => !cfg!(target_os = "macos"),
+diff --git a/docs/development.md b/docs/development.md
+index f89039eaf52411cc1d1e6255409648209d57520f..19c129bd7d13fe2749ef2e50578f1bf19f10ed83 100644
+--- a/docs/development.md
++++ b/docs/development.md
+@@ -143,6 +143,41 @@ On macOS the menus live in the system menu bar, not in the window's app bar (whi
+ - **Keys stay with egui.** AppKit runs a menu's key equivalents before the window sees the key, so the item's key goes back to egui as the key press it was (⌘X/⌘C/⌘V as egui's Cut/Copy/Paste events), through `raw_input_hook`: `shortcuts::handle` runs it once, user shortcuts apply, and a focused text field keeps ⌘A, ⌘C, ⌘V and ⌘Z. A click runs the item like an in-window click. Bare keys and ⌥/⇧ chords are never key equivalents (they type).
+ - Built and clippy-checked for `aarch64-apple-darwin` and `x86_64-apple-darwin` from any host: `cargo clippy -p vectorcraft --target aarch64-apple-darwin --all-targets -- -D warnings`.
+
++## 3D mouse input on Windows, Linux and macOS
++
++On Windows, connect a supported multi-axis HID controller. The shared reader
++automatically detects the controller. Leave 3DxWare running if installed.
++
++On Linux, start VectorCraft with `spacenavd` running. The shared reader connects to
++`/run/spnav.sock` and leaves the device configuration to the service.
++
++On macOS, the desktop host loads the optional 3Dconnexion client framework from `/Library/Frameworks` at
++startup. `apps/vectorcraft/src/mouse_3d.rs` uses `craft-ndof` from craft-libs for motion and
++scrolling. The optional `ndof` feature of `craft-appkit` registers one application
++client with 3DxWare and leaves foreground routing to the driver. Run
++`cargo test -p vectorcraft --bin vectorcraft mouse_3d` for simulated motion and button tests.
++
++For a macOS device check, leave 3DxWare running. In **3Dconnexion Settings › Configure › Add Application**,
++choose the exact VectorCraft app bundle being tested. In that application's **Axes** tab, check that
++Left/Right, Up/Down and In/Out are assigned to their matching **3D Mouse** actions. A Scroll mapping
++can send wheel events while the corresponding native axis reads zero. In that case panning can feel
++jumpy and ignore the app's speed setting even though zoom and twist work. Keep the global profile
++unchanged. A development bundle with its own identifier needs its own profile.
++
++Open a drawing, pan and zoom together, switch apps while moving, then return and check that the
++view has stopped. Try **3D Mouse Pan Speed** at 100% and 50% at several zoom levels. A steady
++deflection should move the drawing half as far on screen at 50%. Change **3D Mouse Zoom Speed**
++and check that panning keeps its speed. Clear **Rotate View with 3D Mouse** to check that only
++twist stops. Hover a long Layers list, a dropdown and the General preferences page. Lift and
++press to scroll. The canvas should stay still, including at the ends of the list. Clear
++**Scroll Panels and Dialogs with 3D Mouse** and check that the cap controls the canvas over a
++docked panel and leaves an open dialog alone. Native system file pickers are outside the app's
++scroll routing. The log records whether registration succeeded at
++`RUST_LOG=warn,craft_ndof=info`.
++
++For a macOS release build, verify that the signed app can load the optional framework and
++receive motion. The macOS input adapter in craft-libs is experimental.
++
+ ## Files opened while the app runs (Windows and Linux)
+
+ A file opened from the file manager (double-click, Open With, a drop on the executable) or given on the command line while VectorCraft already runs opens as a new document tab in that window, which comes to the front; the second launch exits (#4892). `apps/vectorcraft/src/single_instance.rs`: the running app listens on a loopback port and records the port and two random tokens in `instance.json` next to the preferences (owner-only on Unix). A launch with files reads it, connects, checks the app's greeting, sends the token and the absolute paths as one JSON line and waits for the acknowledgement; the app keeps only existing files (at most 256, 64 KiB per message). A stale file (no listener, a wrong greeting) is ignored and replaced; the app removes its file when its window closes. Launches with `--control` or `VECTORCRAFT_NO_PREFS` neither hand files over nor listen, so tests and agents start as many apps as before; `--new-instance` opens a launch's files in a window of its own. macOS hands Finder's files to the running app as open-document events (`open_documents.rs`).
+diff --git a/docs/feature-names.md b/docs/feature-names.md
+index 99a9765d30c03736a35d1bb8fa97e9591662c144..1c25dfb1eb7d1de9e826c248b5a39c19b2cb1961 100644
+--- a/docs/feature-names.md
++++ b/docs/feature-names.md
+@@ -5,6 +5,25 @@ The checks behind VectorCraft's user-visible feature names, as rule 4 of storyto
+ owner's trademark list, the trademark registers, and descriptive use by unrelated products. This is a naming
+ record, not trademark clearance; finding nothing doesn't mean a name is free.
+
++## 3D Mouse Pan Speed, 3D Mouse Zoom Speed, Rotate View with 3D Mouse and Scroll Panels and Dialogs with 3D Mouse
++
++General preferences (`panSpeed3DMouse`, `zoomSpeed3DMouse`, `rotateViewWith3DMouse`, `scrollWith3DMouse`), checked December 28, 2026. Each label describes the action
++and the device category. [3Dconnexion](https://3dconnexion.com/es/press-room/3dconnexion-extends-3d-mouse-support-with-new-windows-driver/)
++uses “3D mouse” for the category. [Blender](https://docs.blender.org/manual/en/latest/getting_started/configuration/hardware.html),
++[Rhino](https://docs.mcneel.com/rhino/8/help/en-us/options/3dconnexion.htm) and
++[Navisworks](https://help.autodesk.com/cloudhelp/2026/ENU/Navisworks/files/GUID-0106F5AF-A450-4AA6-82E9-D32F2D056AC7.htm)
++use the term in their input documentation. All four labels leave out the manufacturer's product name.
++[The manufacturer's product page](https://3dconnexion.com/fr/spacemouse-3d-mouse/) marks the product
++name with ®. I found no separate list of the manufacturer's trademarks.
++
++On December 28, 2026, I checked the term common to all four labels and spacing variants.
++[USPTO](https://tmsearch.uspto.gov/search/search-results/74362115) returned one abandoned US application
++for “3D MOUSE” (74362115). [TMview](https://www.tmdn.org/tmview/#/tmview/results?page=1&pageSize=30&criteria=C&basicSearch=3D%20mouse)
++also listed an expired [German “3DMouse” record](https://www.tmdn.org/tmview/#/tmview/detail/DE500000307524884)
++(307524884) and longer names, including “atlas3d mouse”. [WIPO](https://branddb.wipo.int/en) marked
++both short names as ended and returned no exact match for any of the four full labels. We kept the
++spaced device category with a specific action in each label.
++
+ ## Align by Optical Center
+
+ General preference (`alignOpticalCenters`) and Align panel menu item. Center alignment and center distribution use the area centroid of supported artwork.
+diff --git a/docs/mcp.md b/docs/mcp.md
+index 9e25801d82cf0ce691ae461d4945e7646bc2833c..1305a5b00ed7cbe9a2a10bcdf9f591529750f67c 100644
+--- a/docs/mcp.md
++++ b/docs/mcp.md
+@@ -20838,7 +20838,10 @@ wheel zooms about the pointer, Shift-wheel scrolls up and down, Cmd/Ctrl-wheel s
+ `ui.wheel` turns the wheel), `trackpadRotateView` (on by default: a two-finger rotation on a Mac trackpad, in the
+ macOS app or in Safari, turns the view about the pointer once it reaches 5°; with it off, the gesture does not turn
+ the view), `rotatedViewCrossGuide` (off by default: while dragging with the Rotate View tool, draws a screen-aligned
+-red cross guide centered on the canvas viewport), `panWithSpaceWithoutClick` (off by default: hold Space and drag to pan; on: the pointer pans the canvas while Space is held),
++red cross guide centered on the canvas viewport), `panSpeed3DMouse` and `zoomSpeed3DMouse` (Windows, Linux and macOS, each 10–250%, default 100%, independent pan and zoom speeds),
++`rotateViewWith3DMouse` (on by default, twist to rotate the view about its center),
++`scrollWith3DMouse` (on by default, scroll the hovered panel, popup or dialog with the cap),
++`panWithSpaceWithoutClick` (off by default: hold Space and drag to pan; on: the pointer pans the canvas while Space is held),
+ `zoomToSelection` (on: Zoom In and Zoom Out centre the selection), `showToolTips`,
+ `showToolCards` (off by default: with `showToolTips` on, resting the pointer on a tool button shows a card with what
+ the tool does and the keys its hint-bar text lists, for the tools that have a description; a press, drag, key,
+diff --git a/docs/progress/desktop-3d-mouse.md b/docs/progress/desktop-3d-mouse.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc87cd140736e83ba8b4fb614eb8dfdbb8536817
+--- /dev/null
++++ b/docs/progress/desktop-3d-mouse.md
+@@ -0,0 +1,18 @@
++On Windows, Linux and macOS, a 3D mouse can pan, zoom and turn the active canvas. Slide the cap sideways or lift and
++press it to move the art. Pull toward you to zoom in and push away to zoom out. Zoom and twist
++keep the canvas center fixed. The first button frames a selection and the second fits the active
++artboard when the driver forwards those buttons.
++
++Under **Preferences › General › Mouse, Trackpad and Keyboard**, adjust **3D Mouse Pan Speed** and
++**3D Mouse Zoom Speed** separately or clear **Rotate View with 3D Mouse** to ignore twist. Move the
++pointer over a panel or an in-app dialog and lift or press to scroll its contents. Sideways motion
++scrolls horizontally where supported. Clear **Scroll Panels and Dialogs with 3D Mouse** for
++canvas-only navigation. These settings leave trackpad gestures unchanged.
++
++On Windows, VectorCraft reads motion directly from the controller through HID.
++On Linux, start VectorCraft with `spacenavd` running to use the native input stream.
++
++The desktop app uses the optional 3Dconnexion client framework supplied by 3DxWare for macOS.
++The driver stays running. In 3Dconnexion Settings, add the VectorCraft app under **Configure** and
++check that **Axes** maps each direction to its matching **3D Mouse** action. Scroll assignments bypass
++the pan speed control. No companion app or automation connection is required.

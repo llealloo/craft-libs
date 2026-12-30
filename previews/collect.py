@@ -77,9 +77,19 @@ def main(app, platform):
     shutil.copyfile(HERE / 'samples' / 'ORIGINS.md', bundle / 'ORIGINS.md')
     service = 'Start with the distribution’s spacenavd service running.' if platform.startswith('linux') else 'Leave the 3D mouse driver running.'
     lead, commands = launch(app, platform, gui, name, sample).split('\n\n', 1)
-    info = f"""# {title} 3D mouse preview
+    info = f"""# Try 3D mouse navigation in {title}
 
-Unofficial unsigned development build for {platform}. Keep your usual installation.
+**Powered by craft-libs · [Open PR #13119](https://github.com/storytold/craft-libs/pull/13119)**
+
+{directions}
+
+> [!IMPORTANT]
+> **Preview only · Unofficial unsigned nightly for {platform}**
+>
+> This build includes changes ahead of the current release, beyond 3D mouse support.
+> Its version number may differ and some release fixes may be absent.
+> Keep your usual installation and test with samples or copies of your work.
+
 Use a fresh folder and the supplied sample. The commands use a separate preview profile.
 If the system blocks this unsigned build, keep the system protections in place.
 
@@ -91,7 +101,6 @@ If the system blocks this unsigned build, keep the system protections in place.
 {commands}
 ~~~
 
-{directions}
 Slide or lift the cap to pan, and pull toward you to zoom in. Release to stop.
 While the pointer is over a scrollable panel, lifting should move only that panel.
 

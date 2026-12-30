@@ -1,3 +1,23 @@
+# One 3D mouse. Five Craft apps.
+
+**Pan a drawing, orbit a model, then scroll a panel without lifting your hand.** The shared 3D mouse reader in **craft-libs** follows your pointer across canvases, 3D views and dialogs.
+
+> [!TIP]
+> **[Explore the open craft-libs PR #13119 →](https://github.com/storytold/craft-libs/pull/13119)**
+>
+> See how the shared reader handles six-axis input on macOS, Windows and Linux. These five app integrations let you try it while the library is under review.
+
+> [!IMPORTANT]
+> **Preview only · Unofficial unsigned nightly builds**
+>
+> These builds include development changes ahead of the current releases, beyond 3D mouse support. Version numbers can differ and some release fixes may be absent. Use the included samples or copies of your work and keep your regular installation.
+
+**[Try the five apps](previews/README.md) · [Find a build](https://github.com/llealloo/craft-libs/actions?query=branch%3Apreview%2Fdesktop-3d-mouse)**
+
+**Start with MaterialCraft.** Open *Arc Tiles* and pan the node graph. Move the pointer over the patterned cube and twist to orbit around the teal point. Hold a gentle lift as you cross into Library. The list should scroll and the cube should stay still.
+
+---
+
 Craft App Libraries
 ===================
 

@@ -1,10 +1,22 @@
-# Try a 3D mouse in five Craft apps
+# One 3D mouse. Five Craft apps.
 
-This is an independent development preview of [craft-libs #13119](https://github.com/storytold/craft-libs/pull/13119). Start with **MaterialCraft**. Its sample gives you a graph, flat image, model and scrollable library in one window.
+**Pan a drawing, orbit a model, then scroll a panel without lifting your hand.** The shared 3D mouse reader in **craft-libs** follows your pointer across canvases, 3D views and dialogs.
+
+> [!TIP]
+> **[Explore the open craft-libs PR #13119 →](https://github.com/storytold/craft-libs/pull/13119)**
+>
+> See how the shared reader handles six-axis input on macOS, Windows and Linux. These five app integrations let you try it while the library is under review.
+
+> [!IMPORTANT]
+> **Preview only · Unofficial unsigned nightly builds**
+>
+> These builds include development changes ahead of the current releases, beyond 3D mouse support. Version numbers can differ and some release fixes may be absent. Use the included samples or copies of your work and keep your regular installation.
+
+**Start with MaterialCraft.** Open *Arc Tiles*, pan the node graph, then point at the patterned cube and twist to orbit. The teal point marks the center of rotation. Move over Library and lift the cap to scroll.
 
 ## Pick a build
 
-Open the [preview workflow](https://github.com/llealloo/craft-libs/actions/workflows/desktop-3d-mouse-preview.yml), choose a successful run, and download the artifact for one app and platform. Sign in to GitHub to download it. Each artifact expires after seven days. Extract the outer download and follow the two commands in **TRY-ME.md** to unpack the app and open its sample with separate preview settings.
+Open the [preview workflow](https://github.com/llealloo/craft-libs/actions?query=branch%3Apreview%2Fdesktop-3d-mouse), choose a successful run, and download the artifact for one app and platform. Sign in to GitHub to download it. Each artifact expires after seven days. Extract the outer download and follow the two commands in **TRY-ME.md** to unpack the app and open its sample with separate preview settings.
 
 | App | Sample | Try this |
 |---|---|---|

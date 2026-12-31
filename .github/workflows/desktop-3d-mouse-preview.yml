@@ -3,6 +3,10 @@ run-name: "3D mouse support in five apps · craft-libs #13119 · Preview only"
 on:
   push:
     branches: [preview/desktop-3d-mouse]
+    # A guide update or a copy of existing downloads does not need 15 new builds.
+    paths:
+      - 'previews/**'
+      - '!previews/README.md'
 
 permissions:
   contents: read
@@ -110,4 +114,4 @@ jobs:
           path: bundle/
           if-no-files-found: error
           compression-level: 0
-          retention-days: 7
+          retention-days: 30

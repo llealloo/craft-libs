@@ -16,7 +16,7 @@
 
 ## Pick a build
 
-Open the [preview workflow](https://github.com/llealloo/craft-libs/actions?query=branch%3Apreview%2Fdesktop-3d-mouse), choose a successful run, and download the artifact for one app and platform. Sign in to GitHub to download it. Each artifact expires after seven days. Extract the outer download and follow the two commands in **TRY-ME.md** to unpack the app and open its sample with separate preview settings.
+Sign in to GitHub and open the [preview downloads](https://github.com/llealloo/craft-libs/actions?query=branch%3Apreview%2Fdesktop-3d-mouse). Choose the successful **Try 3D mouse support in five apps** run and download the ZIP for your app and platform under **Artifacts**. These review copies are available for 30 days from upload. Extract the outer ZIP and follow the two commands in **TRY-ME.md** to unpack the app and open its sample with separate preview settings.
 
 | App | Sample | Try this |
 |---|---|---|
@@ -32,8 +32,9 @@ These development packages are unsigned. The macOS adapter is experimental. macO
 
 ## How each build is made
 
-The [workflow](../.github/workflows/desktop-3d-mouse-preview.yml) runs on a push to the preview branch of this fork. It has read-only repository access and no release, signing or update-feed job.
+The [build workflow](../.github/workflows/desktop-3d-mouse-preview.yml) runs when preview inputs change on this fork’s preview branch. It has read-only repository access and no release, signing or update-feed job.
 
 1. [Source pins](sources.json) select the app, shared library, fonts and translations. [Preparation](prepare.py) applies a [patch](patches/) to a clean app checkout, verifies the resulting Git tree and records a local commit for the app’s version check. The patches include the dependency updates needed to test the shared reader before it merges.
 2. Cargo resolves the locked app graph and runs the shared reader tests. The Linux jobs also run the apps’ packaging tests. Each app’s own packaging script builds the unsigned nightly archive.
 3. [Collection](collect.py) checks the executable and notices, then puts the original archive beside a [sample](samples/ORIGINS.md), instructions and SHA-256 checksums. A successful job establishes packaging and automated checks. It does not establish physical device behavior or production signing.
+4. The [review workflow](../.github/workflows/desktop-3d-mouse-review.yml) copies the ZIPs from the [original seven-day build](https://github.com/llealloo/craft-libs/actions/runs/52830753701) after checking each SHA-256 digest. The app binaries and samples stay unchanged.

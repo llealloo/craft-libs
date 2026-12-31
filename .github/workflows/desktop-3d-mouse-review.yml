@@ -1,0 +1,50 @@
+name: 3D mouse review downloads
+run-name: "Try 3D mouse support in five apps · craft-libs #13119 · Preview only"
+on:
+  push:
+    branches: [preview/desktop-3d-mouse]
+    paths: ['.github/workflows/desktop-3d-mouse-review.yml']
+
+permissions:
+  actions: read
+
+jobs:
+  copy:
+    if: github.repository == 'llealloo/craft-libs' && github.ref == 'refs/heads/preview/desktop-3d-mouse'
+    name: ${{ matrix.app }} • ${{ matrix.platform }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        app: [materialcraft, vectorcraft, photocraft, texturecraft, cadcraft]
+        platform: [linux-x86_64, windows-x86_64, macos-aarch64]
+    env:
+      SOURCE_RUN: '52830753701'
+      SOURCE_SHA: '94b477acba59c64cf0c4f38b3c2595237db034ba'
+      BUNDLE: ${{ matrix.app }}-3d-mouse-preview-${{ matrix.platform }}-unsigned
+    steps:
+      - name: Verify the original preview ZIP without extracting or running it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/artifacts?per_page=100" > artifacts.json
+          jq -e --arg name "$BUNDLE" --arg sha "$SOURCE_SHA" --argjson run "$SOURCE_RUN" '
+            [.artifacts[] | select(.name == $name and .workflow_run.id == $run
+              and .workflow_run.head_sha == $sha and .expired == false and .size_in_bytes > 0)]
+            | select(length == 1) | .[0]
+            | select((.id | type == "number") and (.digest | test("^sha256:[0-9a-f]{64}$")))
+          ' artifacts.json > original.json
+          id=$(jq -r .id original.json)
+          digest=$(jq -r '.digest | ltrimstr("sha256:")' original.json)
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$BUNDLE.zip"
+          printf '%s  %s\n' "$digest" "$BUNDLE.zip" | sha256sum -c -
+      - name: Keep the identical unsigned ZIP for 30 days
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ env.BUNDLE }}.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
